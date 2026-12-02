@@ -11,6 +11,7 @@
 
 import { state, on, setCountry } from "./state.js";
 import * as data from "./data.js";
+import { productText, capitalize } from "./products.js";
 
 let el;
 
@@ -29,32 +30,33 @@ export function init(element) {
 
 function draw() {
   const { country: c, year, product } = state;
+  const t = productText(product);   // "chips" for HS 8542, "semiconductor devices" for HS 8541
 
   if (!c) {
-    el.innerHTML = `<h2>Where a country buys its chips</h2>
-      <p class="hint">Click a country on the map or in the scatterplot to see its suppliers.</p>`;
+    el.innerHTML = `<h2>Where a country buys its ${t.noun}</h2>
+      <p class="hint">Click a country on the map or in the scatterplot to see its ${t.adj} suppliers.</p>`;
     return;
   }
 
   const rec = data.importer(product, year, c);
 
   if (!rec) {
-    el.innerHTML = `<h2>${data.countryName(c)}</h2>
-      <p class="hint">No recorded chip imports in ${year}.</p>`;
+    el.innerHTML = `<h2>Where ${data.countryName(c)} buys its ${t.noun}</h2>
+      <p class="hint">No recorded ${t.adj} imports in ${year}.</p>`;
 
     drawHistory(c, product, year);
     return;
   }
 
-  el.innerHTML = `<h2>Where ${data.countryName(c)} buys its chips, ${year}</h2>
-    <p class="hint">Share of ${data.money(rec.imports)} in chip imports, by supplier.</p>`;
+  el.innerHTML = `<h2>Where ${data.countryName(c)} buys its ${t.noun}, ${year}</h2>
+    <p class="hint">Each supplier's share of ${data.countryName(c)}'s ${data.money(rec.imports)} in ${t.adj} imports (current US$).</p>`;
 
   drawHistory(c, product, year);
 
   d3.select(el).append("h3")
     .style("font-size", "13px")
     .style("margin", "12px 0 6px")
-    .text(`Top suppliers in ${year}`);
+    .text(`Top suppliers in ${year}, share of imports`);
 
   const rows = [
     ...rec.suppliers.map(s => ({ c: s.c, s: s.s })),
@@ -69,7 +71,7 @@ function draw() {
   const svg = d3.select(el).append("svg")
     .attr("viewBox", `0 0 ${W} ${rows.length * rowH + 4}`)
     .attr("role", "img")
-    .attr("aria-label", `Chip suppliers of ${data.countryName(c)} in ${year}`);
+    .attr("aria-label", `${capitalize(t.adj)} suppliers of ${data.countryName(c)} in ${year}, by share of imports`);
 
   const g = svg.selectAll("g")
     .data(rows)
@@ -99,7 +101,7 @@ function draw() {
   d3.select(el).append("div")
     .attr("class", "dep-stats")
     .html(
-      `<span>Top 3 share <b>${data.pct(rec.top3_share)}</b></span>
+      `<span>Top 3 suppliers' share <b>${data.pct(rec.top3_share)}</b></span>
        <span>HHI <b>${rec.hhi.toFixed(2)}</b></span>
        <span>Suppliers <b>${rec.n_suppliers}</b></span>`
     );
@@ -197,14 +199,14 @@ function drawHistory(countryCode, product, selectedYear) {
     .attr("role", "img")
     .attr(
       "aria-label",
-      `Supplier shares and HHI over time for ${data.countryName(countryCode)}`
+      `${capitalize(productText(product).adj)} supplier shares and HHI over time for ${data.countryName(countryCode)}`
     );
 
   svg.append("text")
     .attr("x", MARGIN.left)
     .attr("y", 12)
     .attr("font-size", 11)
-    .text("Supplier shares over time");
+    .text("Supplier shares of imports over time");
 
   const layers = d3.stack()
     .keys(keys)(rows);
@@ -248,7 +250,7 @@ function drawHistory(countryCode, product, selectedYear) {
     .attr("x", MARGIN.left)
     .attr("y", 211)
     .attr("font-size", 11)
-    .text("HHI — higher means more concentrated");
+    .text("HHI (supplier concentration): higher = fewer suppliers");
 
   const line = d3.line()
     .defined(row => row.available && Number.isFinite(row.hhi))
@@ -276,7 +278,7 @@ function drawHistory(countryCode, product, selectedYear) {
     .attr("r", row => row.year === selectedYear ? 4 : 2)
     .attr("fill", "var(--accent)")
     .append("title")
-    .text(row => `${row.year}: HHI ${row.hhi.toFixed(3)}`);
+    .text(row => `${row.year}: HHI ${row.hhi.toFixed(2)}`);
 
   svg.append("g")
     .attr("transform", `translate(${MARGIN.left},0)`)

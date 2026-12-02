@@ -11,7 +11,7 @@
 <header class="site-header">
   <div>
     <h1>The Chip Web</h1>
-    <p class="subtitle">Who supplies the world's chips, and who depends on whom? Global integrated-circuit trade, 1995 to 2024.</p>
+    <p class="subtitle" id="subtitle">Who supplies the world's chips, and who depends on whom? Global integrated-circuit trade, 1995 to 2024.</p>
   </div>
   <div class="controls">
     <label>Product
@@ -20,6 +20,7 @@
         <option value="8541">Other semiconductor devices (HS 8541)</option>
       </select>
     </label>
+    <span id="product-status" class="product-status" role="status" aria-live="polite" hidden></span>
     <span id="selection" class="selection" hidden>
       <span id="selection-name"></span>
       <button id="clear-selection" type="button" aria-label="Clear the selected and highlighted countries">Clear</button>
@@ -27,16 +28,23 @@
   </div>
 </header>
 
+<!-- Two columns on wide screens: the map with the timeline under it, and a sidebar with the
+     scatterplot (next to the map, so brushing shows on the map) above the dependency panel.
+     Narrower screens stack them; see the @media rules in css/style.css. -->
 <main class="layout">
-  <section id="network" class="panel panel-network" aria-label="Trade network map"></section>
+  <div class="main-col">
+    <section id="network" class="panel panel-network" aria-label="Trade network map"></section>
+    <section id="timeline" class="panel panel-timeline" aria-label="Timeline"></section>
+  </div>
   <aside class="side">
-    <section id="dependency" class="panel" aria-label="Country dependency"></section>
     <section id="scatter" class="panel" aria-label="Concentration scatterplot"></section>
+    <section id="dependency" class="panel" aria-label="Country dependency"></section>
   </aside>
-  <section id="timeline" class="panel panel-timeline" aria-label="Timeline"></section>
 </main>
 
 <footer class="site-footer">
+  Dollar amounts are in current US dollars (not adjusted for inflation), except on the timeline when
+  “Adjust for inflation” is on.
   Data: CEPII BACI (HS92, release 202601). Country positions: world-countries. Map: world-atlas / Natural Earth.
   <a href="check.html">Data check page</a>
 </footer>

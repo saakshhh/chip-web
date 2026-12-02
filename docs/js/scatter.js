@@ -14,17 +14,25 @@
 
 import { state, on, setCountry, setBrushed } from "./state.js";
 import * as data from "./data.js";
+import { productText, capitalize } from "./products.js";
+import { regionKey } from "./region-key.js";
 
-const W = 336, H = 260, M = { top: 12, right: 22, bottom: 34, left: 40 };
+// M.top leaves a row above the plot for the "HHI (supplier concentration)" label, so it no
+// longer overlaps the 1.0 tick; H grew by the same 14 units so the plot keeps its height.
+const W = 336, H = 274, M = { top: 26, right: 22, bottom: 34, left: 40 };
 const MIN_IMPORTS = 100;   // US$ millions; smaller importers add noise
 let svg, x, y, dots, brush;
+let heading, options;   // text that names the product; updateWording() fills it in
 
 // ADDED: The x-axis choice belongs to this view.
 let xMetric = "imports";
 
 export function init(el) {
-  el.innerHTML = `<h2>How concentrated are chip suppliers?</h2>
-    <p class="hint">Each dot is a country. Higher means it relies on fewer suppliers. Drag to highlight countries on the map.</p>`;
+  el.innerHTML = `<h2></h2>
+    <p class="hint">Each dot is a country, colored by region. Higher dots rely on fewer suppliers:
+    HHI (supplier concentration) runs from near 0, imports spread across many suppliers, to 1, all
+    from one supplier. Drag to highlight countries on the map.</p>`;
+  heading = d3.select(el).select("h2");
 
   // ADDED: A labeled dropdown for selecting the horizontal measure.
   const control = d3.select(el).append("label")
@@ -39,17 +47,11 @@ export function init(el) {
     .style("width", "100%")
     .style("margin-top", "4px");
 
-  select.selectAll("option")
-    .data([
-      { value: "imports", label: "Chip imports" },
-      {
-        value: "totalTrade",
-        label: "Total trade (imports + exports)",
-      },
-    ])
+  // The option text names the product, so updateWording() fills it in.
+  options = select.selectAll("option")
+    .data(["imports", "totalTrade"])
     .join("option")
-    .attr("value", d => d.value)
-    .text(d => d.label);
+    .attr("value", d => d);
 
   select.property("value", xMetric)
     .on("change", event => {
@@ -61,7 +63,7 @@ export function init(el) {
     });
 
   svg = d3.select(el).append("svg").attr("viewBox", `0 0 ${W} ${H}`)
-    .attr("role", "img").attr("aria-label", "Scatterplot of chip imports against supplier concentration");
+    .attr("role", "img");   // draw() sets the aria-label
   x = d3.scaleLog().range([M.left, W - M.right]);
   y = d3.scaleLinear([0, 1], [H - M.bottom, M.top]);
 
@@ -71,17 +73,39 @@ export function init(el) {
 
   // CHANGED: Add sc-x-label so draw() can update this label.
   svg.append("text").attr("class", "sc-label sc-x-label").attr("x", W - M.right).attr("y", H - 4)
-    .attr("text-anchor", "end").text("Chip imports (log scale)");
+    .attr("text-anchor", "end");   // draw() sets the text
 
-  svg.append("text").attr("class", "sc-label").attr("x", 4).attr("y", M.top - 2).text("HHI");
+  svg.append("text").attr("class", "sc-label").attr("x", 4).attr("y", 12).text("HHI (supplier concentration)");
 
   brush = d3.brush().extent([[M.left, M.top], [W - M.right, H - M.bottom]]).on("end", brushed);
   svg.append("g").attr("class", "sc-brush").call(brush);
   dots = svg.append("g");
 
+  // Dot colors: the same region key as under the map.
+  el.append(regionKey());
+
+  updateWording();
   draw();
   ["yearChanged", "productChanged"].forEach(e => on(e, draw));
   ["countrySelected", "brushChanged"].forEach(e => on(e, highlight));
+  on("productChanged", updateWording);
+}
+
+// Words for each horizontal-axis measure. They follow the selected product:
+// "Chip imports" for HS 8542, "Semiconductor device imports" for HS 8541.
+// The dropdown and the axis label use the short word ("device") because their space is
+// narrow (the axis label also carries the unit); tooltips use the full words.
+function measureText(metric) {
+  const t = productText(state.product);
+  return metric === "imports"
+    ? { option: `${capitalize(t.adj)} imports`, axis: `${capitalize(t.short)} imports`, tip: `${capitalize(t.adj)} imports` }
+    : { option: `Total ${t.short} trade (imports + exports)`, axis: `Total ${t.short} trade`, tip: `Total ${t.adj} trade` };
+}
+
+// The heading and dropdown options name the product.
+function updateWording() {
+  heading.text(`How concentrated are ${productText(state.product).adj} suppliers?`);
+  options.text(d => measureText(d).option);
 }
 
 function points() {
@@ -107,12 +131,12 @@ function draw() {
   x.domain([MIN_IMPORTS, upperBound]).nice();
 
   // ADDED: Update the visible and accessible descriptions.
-  const axisLabel = xMetric === "imports" ? "Chip imports" : "Total chip trade";
+  const measure = measureText(xMetric);
 
-  svg.select(".sc-x-label").text(`${axisLabel} (log scale)`);
+  svg.select(".sc-x-label").text(`${measure.axis} (current US$, log scale)`);
   svg.attr(
     "aria-label",
-    `Scatterplot of ${axisLabel.toLowerCase()} against supplier concentration`
+    `Scatterplot of ${measure.tip.toLowerCase()} in current US dollars against supplier concentration (HHI)`
   );
 
   // One tick per power of ten keeps the log axis readable.
@@ -127,7 +151,7 @@ function draw() {
     .attr("fill", d => data.regionColor(d.c))
     .call(s => s.selectAll("title").data(d => [d]).join("title")
       // CHANGED: The tooltip reports the selected measure.
-      .text(d => `${data.countryName(d.c)}: ${axisLabel} ${data.money(d.xValue)}, HHI ${d.hhi.toFixed(2)}, top supplier ${data.countryName(d.top1)}`))
+      .text(d => `${data.countryName(d.c)}: ${measure.tip} ${data.money(d.xValue)}, HHI ${d.hhi.toFixed(2)}, top supplier ${data.countryName(d.top1)}`))
     .transition().duration(state.playing ? 300 : 500)
     // CHANGED: Position points using the selected measure.
     .attr("cx", d => x(d.xValue)).attr("cy", d => y(d.hhi)).attr("r", 4);

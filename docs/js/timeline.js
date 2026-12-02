@@ -2,9 +2,11 @@
 
 import { state, on, setYear, setPlaying } from "./state.js";
 import * as data from "./data.js";
+import { productText } from "./products.js";
 
 const W = 1000, H = 226, M = { top: 52, right: 20, bottom: 42, left: 56 };
 let svg, x, y, line, slider, yearLabel, playButton, timer = null;
+let heading;   // its text names the product; updateWording() fills it in
 
 // Inflation setting. false: values as recorded (field v, current dollars).
 // true: inflation-adjusted (field v_real, constant base-year dollars).
@@ -22,7 +24,7 @@ let compareEl;
 
 export function init(el) {
   const yrs = data.years(), base = data.getCore().meta.base_year;
-  el.innerHTML = `<h2>World chip trade over time</h2>
+  el.innerHTML = `<h2 id="tl-title"></h2>
     <div class="tl-controls">
       <div class="tl-buttons">
         <button type="button" id="tl-play">Play</button>
@@ -41,6 +43,7 @@ export function init(el) {
     </div>
     <div class="tl-compare" id="tl-compare"></div>`;
   compareEl = el.querySelector("#tl-compare");
+  heading = el.querySelector("#tl-title");
   compareEl.addEventListener("click", e => {
     if (e.target.id === "tl-clear") { periods = []; drawPeriods(); }
   });
@@ -56,7 +59,7 @@ export function init(el) {
   el.querySelector("#tl-adjusted").addEventListener("change", e => { adjusted = e.target.checked; drawSeries(); });
 
   svg = d3.select(el).append("svg").attr("viewBox", `0 0 ${W} ${H}`)
-    .attr("role", "img").attr("aria-label", "World chip trade by year");
+    .attr("role", "img");   // drawSeries() sets the aria-label
   x = d3.scaleLinear([yrs[0], yrs.at(-1)], [M.left, W - M.right]);
   y = d3.scaleLinear().range([H - M.bottom, M.top]);
   line = d3.line().x(d => x(d.y)).y(d => y(value(d)));
@@ -64,6 +67,8 @@ export function init(el) {
   svg.append("g").attr("class", "tl-axis tl-x").attr("transform", `translate(0,${H - M.bottom})`)
     .call(d3.axisBottom(x).tickFormat(d3.format("d")).ticks(15));
   svg.append("g").attr("class", "tl-axis tl-y").attr("transform", `translate(${M.left},0)`);
+  // The dollar unit, above the y-axis. drawSeries() switches it with the inflation setting.
+  svg.append("text").attr("class", "tl-unit").attr("x", 4).attr("y", M.top - 16);
   svg.append("g").attr("class", "tl-periods");
   svg.append("g").attr("class", "tl-events");
 
@@ -95,9 +100,11 @@ export function init(el) {
     });
   svg.append("g").attr("class", "tl-brush").call(brush);
 
+  updateWording();
   drawSeries();
   drawEvents();
   drawYear();
+  on("productChanged", updateWording);
   on("productChanged", drawSeries);
   on("yearChanged", drawYear);
 
@@ -109,11 +116,25 @@ export function init(el) {
   on("playingChanged", s => { if (!s.playing) stop(); });
 }
 
+// The heading names the product.
+function updateWording() {
+  heading.textContent = `World ${productText(state.product).adj} trade over time`;
+}
+
 function drawSeries() {
+  // The unit label and the screen-reader description follow the product and the inflation
+  // setting, so they are updated here (this runs for both changes).
+  const t = productText(state.product), base = data.getCore().meta.base_year;
+  svg.select(".tl-unit").text(adjusted
+    ? `${base} US$ (adjusted for inflation)`
+    : "Current US$ (not adjusted for inflation)");
+  svg.attr("aria-label", `Line chart of world ${t.adj} trade by year in ` +
+    `${adjusted ? `${base} US dollars, adjusted for inflation` : "current US dollars"}, with event markers`);
+
   const series = data.worldSeries(state.product);
   y.domain([0, d3.max(series, value) * 1.1]).nice();
   svg.select(".tl-y").transition().duration(400)
-    .call(d3.axisLeft(y).ticks(4).tickFormat(v => data.money(v)));
+    .call(d3.axisLeft(y).ticks(4).tickFormat(v => (v === 0 ? "$0" : data.money(v))));
   svg.select(".tl-line").datum(series).transition().duration(400).attr("d", line);
   drawPeriods();   // the averages depend on the product and the inflation setting
 }
