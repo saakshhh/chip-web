@@ -33,6 +33,8 @@
 
 import { state, on, setCountry } from "./state.js";
 import * as data from "./data.js";
+import { productText } from "./products.js";
+import { regionKey } from "./region-key.js";
 
 const W = 1000, H = 520;
 const LEGEND_SPACE = 104;   // room below the map for the legend, so it never covers land
@@ -41,6 +43,7 @@ const TOP_PARTNERS = 8;    // suppliers and customers drawn when a country is se
 const LABELS = 8;          // biggest exporters that get a label
 
 let svg, pos, projection, layers = {};
+let hint;                  // the instructions above the map; their wording follows the product
 let visibleLabels = new Set();
 let zoomScale = 1;
 const sizeDomain = {};     // product -> largest exports in any year, so sizes are comparable across years
@@ -104,15 +107,15 @@ function counterScaleEdges() {
 
 export function init(el) {
   const core = data.getCore();
+  // The hint's text depends on the product, so updateWording() fills it in.
   el.innerHTML = `<h2>Trade network</h2>
-    <p class="hint">Circles are countries, sized by chip exports. Lines are the year's largest flows.
-    Scroll to zoom, drag to pan, and double-click to reset the view. Click a country to see its suppliers (blue) and customers (orange).</p>`;
+    <p class="hint"></p>`;
+  hint = el.querySelector(".hint");
 
   
   svg = d3.select(el).append("svg")
     .attr("viewBox", `0 0 ${W} ${H + LEGEND_SPACE}`)
-    .attr("role", "img")
-    .attr("aria-label", "World map of chip trade flows");
+    .attr("role", "img");
 
   // Shared group: everything that should zoom and pan together.
   // Clip the map to its own area so zooming in never spills over the legend below it.
@@ -179,7 +182,7 @@ export function init(el) {
     .attr("fill", "#0f172a")
     .attr("font-size", "12px")
     .attr("font-weight", "600")
-    .text("Node size = exports");
+    .text("Circle size = exports");
 
   const circleExamples = [
     { x: 175, radius: 4, label: "Low" },
@@ -222,7 +225,7 @@ export function init(el) {
     .attr("fill", "#0f172a")
     .attr("font-size", "12px")
     .attr("font-weight", "600")
-    .text("Edge width = trade");
+    .text("Line width = trade");
 
   const edgeExamples = [
     { x: 645, width: 1, label: "Low" },
@@ -250,6 +253,9 @@ export function init(el) {
     .attr("font-size", "10px")
     .text(d => d.label);
 
+
+  // Region colors, as an HTML key under the map (shared with the scatterplot).
+  el.append(regionKey());
 
   // Zoom and pan behavior.
   const zoom = d3.zoom()
@@ -286,15 +292,27 @@ export function init(el) {
   });
 
 
+  updateWording();
   draw();
   // ["yearChanged", "productChanged", "countrySelected", "brushChanged"].forEach(e => on(e, draw));
   on("productChanged", () => {
     pos = calculatePositions(core, projection, state.product);
+    updateWording();
     draw();
   });
   
   ["yearChanged", "countrySelected", "brushChanged"].forEach(e => on(e, draw));
 
+}
+
+
+// Text that names the product: the instructions and the map's screen-reader description.
+function updateWording() {
+  const t = productText(state.product);
+  hint.textContent = `Circles are countries, sized by ${t.adj} exports and colored by region. Lines are the year's largest flows. ` +
+    "Scroll to zoom, drag to pan, and double-click to reset the view. " +
+    "Click a country to see its suppliers (blue) and customers (orange).";
+  svg.attr("aria-label", `World map of ${t.adj} trade flows between countries`);
 }
 
 
@@ -754,13 +772,17 @@ function draw() {
 
   updateNumericLegend(r, width);
 
-  // Update only the status line, preserving all legend labels.
-  layers.legend.select(".net-legend-status")
-  .text(
-    sel
-      ? "Blue: suppliers · Orange: customers"
-      : `Showing the ${flows.length} largest flows in ${y}`
-  );
+  // Update only the status line, preserving all legend labels. With a selected country,
+  // "Blue lines" and "Orange lines" are drawn in those colors so they match the map.
+  const status = layers.legend.select(".net-legend-status").text(null);
+  if (sel) {
+    status.append("tspan").style("fill", "var(--imports)").attr("font-weight", 600).text("Blue lines");
+    status.append("tspan").text(`: ${data.countryName(sel)}'s suppliers (its imports) · `);
+    status.append("tspan").style("fill", "var(--exports)").attr("font-weight", 600).text("Orange lines");
+    status.append("tspan").text(": its customers (its exports) · Values in current US$");
+  } else {
+    status.text(`Showing the ${flows.length} largest flows in ${y} · Values in current US$`);
+  }
 
   
 }

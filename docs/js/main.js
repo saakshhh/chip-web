@@ -5,19 +5,65 @@
 // helpers, then subscribes to the state events it cares about (see state.js).
 import { loadCore, ensureProduct, countryName } from "./data.js";
 import { state, on, setProduct, setCountry, setBrushed, setPlaying } from "./state.js";
+import { productText } from "./products.js";
 import * as network from "./network.js";
 import * as timeline from "./timeline.js";
 import * as dependency from "./dependency.js";
 import * as scatter from "./scatter.js";
 
 // Load a product's files if needed, then switch every view to it.
+// While the files load, the current product stays on screen. If loading fails, it stays on
+// screen and an error with a "Try again" button appears. Load errors never escape this
+// function: it returns true if the requested product is now shown, false if not.
 export async function requestProduct(product) {
-  document.body.classList.add("loading");
+  product = String(product);
+  const select = document.querySelector("#product");
+  const main = document.querySelector("main");
+  if (product === state.product) {
+    select.value = state.product;
+    return true;
+  }
+
+  setPlaying(false);                        // a product change is a manual action: pause now
+  showStatus("loading", `Loading ${productText(product).name}…`);
+  const hadFocus = document.activeElement === select;
+  select.disabled = true;                   // one product switch at a time
+  main.setAttribute("aria-busy", "true");   // tells screen readers the charts are updating
+
   try {
     await ensureProduct(product);
-    setProduct(product);
+  } catch (err) {
+    console.error(err);
+    // Nothing has changed yet: same product, country, year and brush. Put the dropdown back.
+    select.value = state.product;
+    showStatus("error",
+      `Couldn't load ${productText(product).name}. Still showing ${productText(state.product).name}.`,
+      product);
+    return false;
   } finally {
-    document.body.classList.remove("loading");
+    select.disabled = false;
+    main.removeAttribute("aria-busy");
+    if (hadFocus) select.focus();           // disabling the dropdown took keyboard focus away
+  }
+
+  showStatus(null);
+  setProduct(product);                      // views redraw; the brush clears; country and year stay
+  return true;
+}
+
+// The message next to the Product dropdown: "loading", "error" (with a Try again button that
+// requests `retryProduct`), or null to hide it.
+function showStatus(kind, message = "", retryProduct = null) {
+  const box = document.querySelector("#product-status");
+  box.hidden = !kind;
+  box.dataset.kind = kind ?? "";
+  box.textContent = message;
+  if (retryProduct) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = "Try again";
+    button.addEventListener("click", () => requestProduct(retryProduct));
+    box.append(" ", button);
   }
 }
 
@@ -29,10 +75,22 @@ function clearSelection() {
   if (state.brushed.size) setBrushed([]);
 }
 
+// The page subtitle names the displayed product (chips for HS 8542, devices for HS 8541).
+function updateSubtitle(s) {
+  const t = productText(s.product);
+  document.querySelector("#subtitle").textContent =
+    `Who supplies the world's ${t.noun}, and who depends on whom? Global trade in ${t.detail}, 1995 to 2024.`;
+}
+
 function wireControls() {
+  updateSubtitle(state);
+  on("productChanged", updateSubtitle);
+
   const select = document.querySelector("#product");
   select.value = state.product;
   select.addEventListener("change", e => requestProduct(e.target.value));
+  // Whatever switches the product (this dropdown now, story mode later), the dropdown follows.
+  on("productChanged", s => { select.value = s.product; });
 
   // The badge shows the clicked country and/or how many countries are brushed, so the Clear
   // button is visible whenever there is something to clear.
