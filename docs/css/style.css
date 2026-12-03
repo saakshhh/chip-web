@@ -103,6 +103,15 @@ body.loading .loading-message { display: grid; }
 }
 
 /* ---------- Trade network (Joseph) ---------- */
+.net-filters { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 12px; margin: 12px 0 8px; }
+.net-filters label { display: flex; flex-direction: column; gap: 4px; min-width: 0; max-width: 100%;
+  color: var(--quiet); font-size: 12px; }
+.net-filters select, .net-filters button { min-height: 32px; border: 1px solid var(--line);
+  background: #fff; color: var(--ink); border-radius: 6px; padding: 4px 8px; max-width: 100%; }
+.net-filters button { cursor: pointer; }
+.net-filters button:hover { border-color: var(--accent); }
+.net-filter-status { margin: 0 0 4px; font-size: 13px; font-weight: 600; }
+.net-filter-scope { max-width: 90ch; }
 .net-sphere { fill: #f8fafc; }
 .net-country { fill: var(--land); stroke: #fff; stroke-width: .5; }
 .net-flow { fill: none; stroke: #94a3b8; stroke-opacity: .45; stroke-linecap: round; }
@@ -218,13 +227,17 @@ body.loading .loading-message { display: grid; }
 .layout.is-comparing {
   grid-template-areas:
     "network scatter"
-    "dependency dependency"
-    "timeline timeline";
+    "timeline scatter"
+    "dependency dependency";
 }
 
+.is-comparing .main-col,
 .is-comparing .side {
   display: contents;
 }
+
+.is-comparing #network { grid-area: network; }
+.is-comparing #timeline { grid-area: timeline; }
 
 .is-comparing #dependency {
   grid-area: dependency;
@@ -254,13 +267,14 @@ body.loading .loading-message { display: grid; }
   pointer-events: none;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1179px) {
   .layout.is-comparing {
+    grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
       "network"
-      "dependency"
+      "timeline"
       "scatter"
-      "timeline";
+      "dependency";
   }
 }
 
