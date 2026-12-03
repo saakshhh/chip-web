@@ -96,8 +96,9 @@ body.loading .loading-message { display: grid; }
 .net-node.selected { stroke: var(--ink); stroke-width: 2.5; stroke-dasharray: none; }
 .net-node.brushed { stroke: var(--accent); stroke-width: 2.5; }
 .net-node.faded, .net-label.faded { opacity: .2; }
-.net-label { font-size: 10.5px; fill: var(--ink); paint-order: stroke; stroke: #fff; stroke-width: 3px; pointer-events: none; }
-.net-legend text { font-size: 11px; fill: var(--quiet); }
+.net-selecting .region-key { opacity: .4; }   /* region colors step back while a country is selected */
+.net-label { font-size: 13px; fill: var(--ink); paint-order: stroke; stroke: #fff; stroke-width: 3px; pointer-events: none; }
+.net-legend text { font-size: 13px; fill: var(--quiet); }
 
 /* ---------- Timeline (Thomas) ---------- */
 /* Play and speed sit side by side; the slider takes the remaining space and moves to its own
@@ -112,11 +113,11 @@ body.loading .loading-message { display: grid; }
 .tl-line { fill: none; stroke: var(--accent); stroke-width: 2; }
 /* 12 units instead of d3's default 10: the timeline now shares a row with the sidebar on wide
    screens, so it is drawn smaller and its axis numbers need the extra size to stay readable. */
-.tl-axis text { fill: var(--quiet); font-size: 12px; }
-.tl-unit { font-size: 12px; fill: var(--quiet); }   /* "Current US$" or "2024 US$, inflation-adjusted" */
+.tl-axis text { fill: var(--quiet); font-size: 13px; }
+.tl-unit { font-size: 13px; fill: var(--quiet); }   /* "Current US$" or "2024 US$, inflation-adjusted" */
 .tl-event line { stroke: var(--event); stroke-dasharray: 3 3; }
 .tl-event.data line { stroke: #9ca3af; }
-.tl-event text { font-size: 10.5px; fill: var(--quiet); paint-order: stroke; stroke: #fff; stroke-width: 3px; }
+.tl-event text { font-size: 12.5px; fill: var(--quiet); paint-order: stroke; stroke: #fff; stroke-width: 3px; }
 .tl-current { stroke: var(--ink); stroke-width: 1.5; }
 .tl-compare { margin: 4px 0 0; color: var(--quiet); font-size: 13px; }
 .tl-compare b.a { color: var(--accent); }
@@ -226,7 +227,7 @@ body.loading .loading-message { display: grid; }
 }
 
 .sc-country-label {
-  font-size: 9px;
+  font-size: 10.5px;
   fill: var(--ink);
   paint-order: stroke;
   stroke: #fff;

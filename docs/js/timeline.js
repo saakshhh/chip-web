@@ -76,7 +76,7 @@ export function init(el) {
   const legend = svg.append("g").attr("class", "tl-legend");
   [["world", "Real-world event"], ["data", "Trade code revision"]].forEach(([kind, text], i) => {
     const g = legend.append("g").attr("class", `tl-event ${kind}`)
-      .attr("transform", `translate(${M.left + i * 110},${H - 4})`);
+      .attr("transform", `translate(${M.left + i * 140},${H - 4})`);   // room for the 12.5px labels
     g.append("line").attr("y1", -9).attr("y2", 2);
     g.append("text").attr("x", 6).text(text);
   });
@@ -158,8 +158,8 @@ function drawEvents() {
 }
 
 // Event years alternate between a high and a low row so neighbouring labels don't collide.
-const TIER_H = 16;   // how much lower the alternating years sit (2nd, 4th... event year)
-const STACK_H = 12;  // gap between labels in the same year (e.g. the two 2022 labels)
+const TIER_H = 18;   // how much lower the alternating years sit (2nd, 4th... event year)
+const STACK_H = 14;  // gap between labels in the same year (e.g. the two 2022 labels)
 function layoutEvents(events) {
   return d3.groups(events, e => e.year).sort((a, b) => a[0] - b[0]).map(([year, evs], i) => {
     const ty = 10 + (i % 2) * TIER_H;   // alternate: high, low, high, low...

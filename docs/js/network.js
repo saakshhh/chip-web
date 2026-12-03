@@ -456,7 +456,7 @@ function layoutLabels(labelled, exporters, selected, radius) {
 
     measure.text(name);
     const w = measure.node().getComputedTextLength();
-    const h = 14;
+    const h = 16;   // matches the 13px label font in style.css
     const gap = 5;
 
     // Try eight positions around the country.
@@ -624,6 +624,9 @@ function updateNumericLegend(radiusScale, widthScale) {
 function draw() {
   const { product: p, year: y, country: sel, brushed } = state;
   const brushing = !sel && brushed.size > 0;   // a selected country takes priority over a brush
+  // With a country selected, blue and orange mean suppliers and customers, so the other circles
+  // turn neutral and the region key dims; otherwise the blue/orange regions would compete.
+  d3.select(svg.node().closest(".panel")).classed("net-selecting", !!sel);
 
   //CHANGING SECOND NUMBER CHANGES SPEED OF FADE
   const t = svg.transition().duration(state.playing ? 300 : 500);
@@ -725,7 +728,7 @@ function draw() {
               ((sel && e.c !== sel && !partners.has(e.c)) || (brushing && !brushed.has(e.c))) && "faded"]
               .filter(Boolean).join(" ");
     })
-    .attr("fill", e => data.regionColor(e.c))
+    .attr("fill", e => sel && e.c !== sel ? "#94a3b8" : data.regionColor(e.c))
     .call(s => s.selectAll("title").data(e => [e]).join("title")
     .text(e => `${data.countryName(e.c)}${data.country(e.c)?.hub ? " (re-export hub)" : ""}\n` +
              `Exports ${data.money(e.exports)} · rank ${e.rank} · top supplier for ${e.top_supplier_of} countries`))

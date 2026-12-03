@@ -15,11 +15,13 @@ import { productText, capitalize } from "./products.js";
 let el;
 let historyOpen = false;
 
+// Shades of the supplier blue used for the bars (and the map's supplier lines), darkest for
+// the biggest supplier. One hue keeps the bands from reading as region colors.
 const PALETTE = [
-  "#8064a2",
-  "#599447",
-  "#bd6195",
-  "#8c6d51",
+  "#1e3a8a",
+  "#2563eb",
+  "#60a5fa",
+  "#a9cbfc",
 ];
 
 const WIDTH = 336;
