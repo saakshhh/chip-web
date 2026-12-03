@@ -626,7 +626,10 @@ function draw() {
   const brushing = !sel && brushed.size > 0;   // a selected country takes priority over a brush
   // With a country selected, blue and orange mean suppliers and customers, so the other circles
   // turn neutral and the region key dims; otherwise the blue/orange regions would compete.
-  d3.select(svg.node().closest(".panel")).classed("net-selecting", !!sel);
+  const panel = d3.select(svg.node().closest(".panel")).classed("net-selecting", !!sel);
+  // The selected country keeps its region color, so its region stays bold in the key.
+  const selRegion = sel ? data.country(sel)?.region : null;
+  panel.selectAll(".region-key-item").classed("active", function() { return this.dataset.region === selRegion; });
 
   //CHANGING SECOND NUMBER CHANGES SPEED OF FADE
   const t = svg.transition().duration(state.playing ? 300 : 500);

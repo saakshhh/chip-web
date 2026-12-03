@@ -23,6 +23,14 @@ button, select { font: inherit; }
 .site-header { max-width: 1400px; margin: 0 auto; padding: 16px 16px 8px; }
 .site-header h1 { margin: 0; font-size: 24px; }
 .subtitle { margin: 2px 0 0; color: var(--quiet); max-width: 80ch; }
+
+/* Page navigation, shared by the story page and the explorer. */
+.header-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px 16px; flex-wrap: wrap; }
+.site-nav { display: flex; gap: 4px; padding: 3px; background: #eef1f5; border-radius: 999px; }
+.site-nav a { padding: 5px 14px; border-radius: 999px; color: var(--ink); text-decoration: none; font-weight: 600; font-size: 14px; }
+.site-nav a[aria-current="page"] { background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .08); }
+.site-nav a:hover { color: var(--accent); }
+
 .controls { display: flex; gap: 8px 12px; align-items: center; flex-wrap: wrap; margin-top: 8px; min-height: 32px; }
 .controls label { display: flex; gap: 8px; align-items: center; color: var(--quiet); max-width: 100%; }
 #product { max-width: 100%; min-width: 0; }
@@ -96,7 +104,9 @@ body.loading .loading-message { display: grid; }
 .net-node.selected { stroke: var(--ink); stroke-width: 2.5; stroke-dasharray: none; }
 .net-node.brushed { stroke: var(--accent); stroke-width: 2.5; }
 .net-node.faded, .net-label.faded { opacity: .2; }
-.net-selecting .region-key { opacity: .4; }   /* region colors step back while a country is selected */
+/* With a country selected, only its region stays highlighted in the key; the others fade. */
+.net-selecting .region-key-item { opacity: .35; }
+.net-selecting .region-key-item.active { opacity: 1; font-weight: 600; color: var(--ink); }
 .net-label { font-size: 13px; fill: var(--ink); paint-order: stroke; stroke: #fff; stroke-width: 3px; pointer-events: none; }
 .net-legend text { font-size: 13px; fill: var(--quiet); }
 

@@ -3,8 +3,8 @@
 //
 // Each view module exports init(element). A view draws itself from `state` and the data
 // helpers, then subscribes to the state events it cares about (see state.js).
-import { loadCore, ensureProduct, countryName } from "./data.js";
-import { state, on, setProduct, setCountry, setBrushed, setPlaying } from "./state.js";
+import { loadCore, ensureProduct, countryName, country, years } from "./data.js";
+import { state, on, setProduct, setCountry, setBrushed, setPlaying, setYear } from "./state.js";
 import { productText } from "./products.js";
 import * as network from "./network.js";
 import * as timeline from "./timeline.js";
@@ -130,7 +130,17 @@ async function start() {
   dependency.init(document.querySelector("#dependency"));
   scatter.init(document.querySelector("#scatter"));
   wireControls();
+  openFromLink();
   document.body.classList.remove("loading");
+}
+
+// Links from the story page open a country directly, e.g. index.html?country=JPN&year=2010.
+function openFromLink() {
+  const params = new URLSearchParams(location.search);
+  const year = Number(params.get("year"));
+  if (years().includes(year)) setYear(year);
+  const iso3 = params.get("country")?.toUpperCase();
+  if (iso3 && country(iso3)) setCountry(iso3);
 }
 
 start().catch(err => {

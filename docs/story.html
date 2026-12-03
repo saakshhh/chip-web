@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Chip Web: the story</title>
+<!-- The guided story: context, four findings with evidence charts, then a handoff to the
+     interactive explorer (index.html). Owner: Saksham. Charts are drawn by js/story.js. -->
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/story.css">
+</head>
+<body class="story-page loading">
+<header class="site-header">
+  <div class="header-row">
+    <div>
+      <h1>The Chip Web</h1>
+      <p class="subtitle">Global trade in integrated circuits (HS 8542), 1995 to 2024</p>
+    </div>
+    <nav class="site-nav" aria-label="Pages">
+      <a href="story.html" aria-current="page">The story</a>
+      <a href="index.html">Explore the data</a>
+    </nav>
+  </div>
+</header>
+
+<main class="story">
+
+  <!-- Introduction: context, motivation, data, questions -->
+  <section class="story-intro" id="intro">
+    <p class="kicker">Introduction</p>
+    <h2 class="story-title">Almost everything electronic runs on chips. Who supplies them, and who depends on whom?</h2>
+    <p class="lead">The 2020–2022 chip shortage shut down car factories on several continents, and in 2022 the
+      U.S. began restricting chip exports to China. Both showed how much the world relies on a few places
+      for chips. We used 30 years of trade records to see how that came about.</p>
+
+    <div class="stat-row">
+      <div class="stat"><span class="stat-value" id="stat-trade">$996B</span>
+        <span class="stat-label">of integrated circuits traded across borders in 2024</span></div>
+      <div class="stat"><span class="stat-value" id="stat-growth">6.6×</span>
+        <span class="stat-label">growth since 1995 (<span id="stat-real">3.2×</span> after inflation)</span></div>
+      <div class="stat"><span class="stat-value" id="stat-asia">87.5%</span>
+        <span class="stat-label">of chip exports now come from East Asia &amp; Pacific (<span id="stat-asia-1995">60%</span> in 1995)</span></div>
+    </div>
+
+    <div class="intro-grid">
+      <div>
+        <h3>The data</h3>
+        <p>CEPII's BACI database records trade between about 200 countries each year. We use product code
+          HS 8542, integrated circuits, from 1995 to 2024: 228 countries and territories, in current US dollars.
+          Taiwan appears in the raw data as "Other Asia, nes", and we relabel it.</p>
+      </div>
+      <div>
+        <h3>Our questions</h3>
+        <ol class="questions">
+          <li><b>Who supplies</b> the world's chips, and how has that changed?</li>
+          <li><b>How concentrated</b> is that supply?</li>
+          <li><b>Who depends on whom</b>, and how risky are those dependencies?</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- Finding 1 -->
+  <section class="finding" id="finding-1" aria-labelledby="f1-title">
+    <p class="kicker">Finding 1 · Who supplies</p>
+    <h2 id="f1-title">The old leaders didn't shrink. Asia grew past them.</h2>
+    <p>In 1995 the United States and Japan made up 43% of world chip exports. By 2024 they were under 10%,
+      and Taiwan alone was 24%. Yet U.S. chip exports grew in dollars, from $34B to $44B. The United States
+      and Japan did not decline in absolute export value. Their global shares fell because Taiwan, China, and
+      South Korea grew much faster.</p>
+
+    <figure class="chart-card">
+      <div class="chart-head">
+        <figcaption><b>Share of world chip exports, by exporter</b> <span class="quiet">(area = share; color = region)</span></figcaption>
+        <div class="segmented" role="group" aria-label="Year">
+          <button type="button" data-year="1995" aria-pressed="false">1995</button>
+          <button type="button" data-year="2005" aria-pressed="false">2005</button>
+          <button type="button" data-year="2024" aria-pressed="true">2024</button>
+        </div>
+      </div>
+      <div id="chart-treemap" class="chart"></div>
+      <div id="treemap-key"></div>
+    </figure>
+
+    <figure class="chart-card">
+      <figcaption><b>Exports in dollars vs. share of world exports</b>
+        <span class="quiet">(the United States and Japan held steady in dollars while their share fell)</span></figcaption>
+      <div class="legend" id="lines-legend"></div>
+      <div class="pair">
+        <div><h4>Exports, current US$ billions</h4><div id="chart-value" class="chart"></div></div>
+        <div><h4>Share of world exports</h4><div id="chart-share" class="chart"></div></div>
+      </div>
+    </figure>
+  </section>
+
+  <!-- Finding 2 -->
+  <section class="finding" id="finding-2" aria-labelledby="f2-title">
+    <p class="kicker">Finding 2 · How concentrated</p>
+    <h2 id="f2-title">Supply spread out for a decade, then concentrated again, to a new high.</h2>
+    <p>The three biggest exporters' combined share fell from 55% in 1995 to 37% in 2005 as new producers
+      joined. Since then it has climbed back to 58%: Taiwan, China and South Korea now supply more of the
+      world's chips than the top three did in 1995.</p>
+    <figure class="chart-card">
+      <figcaption><b>Top three exporters' share of world chip exports</b>
+        <span class="quiet">(hover a year to see who the top three were)</span></figcaption>
+      <div id="chart-concentration" class="chart"></div>
+    </figure>
+  </section>
+
+  <!-- Finding 3 -->
+  <section class="finding" id="finding-3" aria-labelledby="f3-title">
+    <p class="kicker">Finding 3 · Who depends on whom</p>
+    <h2 id="f3-title">As trade shifted toward Asia, country-level dependencies changed too.</h2>
+    <p>Japan is the clearest example. In 1995 it bought 48% of its chips from the United States; today it buys
+      57% from Taiwan, the highest single-supplier share among the world's ten biggest chip importers. India shows
+      how a rapidly growing importer can also become highly concentrated: its chip imports grew 14× since 2015,
+      and 45% now come from China.</p>
+    <div class="f3-grid">
+      <figure class="chart-card">
+        <figcaption><b>Where Japan buys its chips</b>
+          <span class="quiet">(share of Japan's chip imports)</span></figcaption>
+        <div class="legend" id="japan-legend"></div>
+        <div id="chart-japan" class="chart"></div>
+        <a class="live-link" href="index.html?country=JPN">Open Japan in the explorer →</a>
+      </figure>
+      <aside class="callout">
+        <p class="callout-number" id="india-growth">14×</p>
+        <p>growth in India's chip imports since 2015, to <b id="india-imports">$22.9B</b> in 2024.</p>
+        <p><b id="india-china">45%</b> come from China, and the top three suppliers (China, Taiwan, South Korea)
+          provide <b id="india-top3">87%</b>.</p>
+        <a class="live-link" href="index.html?country=IND">Open India in the explorer →</a>
+      </aside>
+    </div>
+  </section>
+
+  <!-- Finding 4 -->
+  <section class="finding" id="finding-4" aria-labelledby="f4-title">
+    <p class="kicker">Finding 4 · Why it's a network</p>
+    <h2 id="f4-title">Most chips move around Asia, not straight to the West.</h2>
+    <p>Taiwan sends 60% of its chip exports to China, Hong Kong and Singapore, and only 5% directly to the
+      United States. The seven biggest chip importers are all Asian producers. This pattern is consistent with a
+      multi-stage semiconductor supply chain, where components can cross borders several times before reaching
+      final consumers. That is why these trade flows should not be interpreted as final consumption.</p>
+    <figure class="chart-card">
+      <figcaption><b>Where Taiwan's chip exports go, 2024</b>
+        <span class="quiet">(share of Taiwan's chip exports)</span></figcaption>
+      <div id="chart-taiwan" class="chart"></div>
+      <a class="live-link" href="index.html?country=TWN">Open Taiwan in the explorer →</a>
+    </figure>
+  </section>
+
+  <!-- Caveats -->
+  <section class="caveats" aria-labelledby="caveats-title">
+    <h2 id="caveats-title">Reading the data carefully</h2>
+    <ul>
+      <li><b>Trade isn't production.</b> A chip is counted each time it crosses a border, so trade overstates
+        how much each country makes.</li>
+      <li><b>Some jumps aren't real.</b> World chip trade rose 48% in 2017, the year the trade codes were
+        revised, so part of that is reclassification.</li>
+      <li><b>Hubs re-export.</b> Hong Kong imports more chips than any other economy ($223B in 2024) but exports
+        only $12B in its own name; most of its chips pass through to China.</li>
+    </ul>
+  </section>
+
+  <section class="explore-cta">
+    <h2>Now explore it yourself</h2>
+    <p>Click any country to see its suppliers and customers, play the years forward, and compare two countries
+      side by side.</p>
+    <a class="button-primary" href="index.html">Explore the data →</a>
+  </section>
+</main>
+
+<footer class="site-footer">
+  Dollar amounts are in current US dollars unless noted. Data: CEPII BACI (HS92, release 202601).
+  Team: Joseph Hsin, Thomas Temperley, Saksham Singh, Kyungmin Kim, Alex Jung. CS 43900, Purdue University, Fall 2026.
+</footer>
+
+<div id="loading-message" class="loading-message">Loading data…</div>
+<div id="story-tip" class="story-tip" role="status" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script type="module" src="js/story.js"></script>
+</body>
+</html>

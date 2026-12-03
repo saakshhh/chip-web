@@ -45,11 +45,13 @@ refresh the page.
 
 ```
 docs/                 the website (GitHub Pages serves this folder)
-  index.html          page layout: one <section> per view
+  story.html          the guided story: context, four findings with evidence charts, then a link to the explorer
+  index.html          the interactive explorer: one <section> per view
   check.html          the original data check page
   css/style.css       all styles, with a section for each view
   js/
     main.js           starts everything: loads data, creates the views, page controls
+    story.js          the story page's numbers and charts (treemap, line charts, bar chart)
     state.js          the shared selection (year, product, country, brushed countries)
     data.js           loads the JSON and has helpers for looking things up
     network.js        the map

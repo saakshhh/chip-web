@@ -23,6 +23,7 @@ export function regionKey() {
   for (const region of ordered) {
     const item = document.createElement("span");
     item.className = "region-key-item";
+    item.dataset.region = region;   // lets a view highlight one region (see network.js)
     const swatch = document.createElement("span");
     swatch.className = "region-key-swatch";
     swatch.style.background = regionColor(region);
