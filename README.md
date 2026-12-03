@@ -1,6 +1,6 @@
 # The Chip Web
 
-Our final project for CS 43900 (Interactive Data Visualization) at Purdue, Fall 2026.
+Our final project for CS 43900 (Introduction To Data Visualization) at Purdue, Fall 2026.
 
 We're building an interactive map of the global chip trade from 1995 to 2024: who sells
 chips to whom, which countries depend on just one or two suppliers, and how all of that
