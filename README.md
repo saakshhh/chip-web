@@ -47,6 +47,22 @@ Then open http://localhost:8000 (the explorer is at http://localhost:8000/explor
 work, because browsers block it from loading the data files.) After you edit a file, just
 refresh the page.
 
+### Map link filters
+
+The map's **Maximum links** and **Minimum trade (current US$)** controls change the visible
+links only. The global view starts at 60 links, with up to the saved top 150 available per
+year. Selecting a country changes the count control to **Partners per direction**, starting
+at 8 suppliers and 8 customers; larger limits use the available saved partner records.
+The minimum applies to each individual flow, before the count limit.
+
+Global and country limits are remembered separately. Filters persist across years, products,
+comparison, and brushing. Changing a map filter pauses playback and preserves the selection,
+brush and comparison. **Reset map filters** restores 60 / 8 / no minimum without clearing
+those selections. Country totals, supplier shares and HHI always use the full metric data;
+the minimum stays in current dollars even when the timeline is inflation-adjusted.
+
+Run the dependency-free filter regression tests with Node.js: `npm test` (or `node --test`).
+
 ## What's in here
 
 ```

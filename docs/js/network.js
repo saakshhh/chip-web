@@ -31,19 +31,22 @@
 //          I believe my current implementation is the best tradeoff for reducing overlap while maintaining distance
 
 
-import { state, on, setCountry } from "./state.js";
+import { state, on, setCountry, setPlaying } from "./state.js";
 import * as data from "./data.js";
 import { productText } from "./products.js";
 import { regionKey } from "./region-key.js";
+import { DEFAULT_MAP_FILTERS, selectMapLinks, mapLinkOpacity } from "./network-filters.js";
 
 const W = 1000, H = 520;
 const LEGEND_SPACE = 104;   // room below the map for the legend, so it never covers land
-const TOP_N = 60;          // flows drawn in the global view
-const TOP_PARTNERS = 8;    // suppliers and customers drawn when a country is selected
 const LABELS = 8;          // biggest exporters that get a label
+const filters = { ...DEFAULT_MAP_FILTERS };
+const LINK_LIMITS = [5, 8, 15, 30, 60, 100, 150];
+const MIN_TRADE = [0, 100, 500, 1000, 5000, 10000, 50000]; // current US$ millions
 
 let svg, pos, projection, layers = {};
 let hint;                  // the instructions above the map; their wording follows the product
+let limitControl, limitLabel, minimumControl, filterStatus, filterScope;
 let visibleLabels = new Set();
 let zoomScale = 1;
 const sizeDomain = {};     // product -> largest exports in any year, so sizes are comparable across years
@@ -91,7 +94,7 @@ function counterScaleEdges() {
   // Finish active flows immediately at their zoom-corrected widths.
   layers.flows.selectAll("path")
     .interrupt()
-    .style("opacity", 0.85)
+    .style("opacity", f => mapLinkOpacity(f, state.country, state.brushed))
     .attr("d", function(f) {
       const baseWidth = +this.getAttribute("data-base-width");
 
@@ -111,7 +114,7 @@ export function init(el) {
   el.innerHTML = `<h2>Trade network</h2>
     <p class="hint"></p>`;
   hint = el.querySelector(".hint");
-
+  initFilters(el);
   
   svg = d3.select(el).append("svg")
     .attr("viewBox", `0 0 ${W} ${H + LEGEND_SPACE}`)
@@ -174,6 +177,17 @@ export function init(el) {
     .attr("y", 19)
     .attr("fill", "#475569")
     .attr("font-size", "11px");
+
+  // Dashed outline = re-export hub, at the right end of the status row.
+  const hubKey = layers.legend.append("g").attr("class", "net-legend-hub");
+  const hubText = hubKey.append("text")
+    .attr("x", legendWidth - 14).attr("y", 19).attr("text-anchor", "end")
+    .attr("fill", "#475569").attr("font-size", "11px")
+    .text("Dashed outline = re-export hub");
+  hubKey.append("circle")
+    .attr("class", "net-node hub")
+    .attr("cx", legendWidth - 14 - hubText.node().getComputedTextLength() - 10).attr("cy", 15)
+    .attr("r", 5).attr("fill", "#94a3b8").style("cursor", "default");
 
   // ----- Node size: left half -----
   layers.legend.append("text")
@@ -313,6 +327,69 @@ function updateWording() {
     "Scroll to zoom, drag to pan, and double-click to reset the view. " +
     "Click a country to see its suppliers (blue) and customers (orange).";
   svg.attr("aria-label", `World map of ${t.adj} trade flows between countries`);
+}
+
+function initFilters(el) {
+  const controls = d3.select(el).append("div").attr("class", "net-filters")
+    .attr("role", "group").attr("aria-label", "Map link filters");
+  const count = controls.append("label").attr("for", "net-limit");
+  limitLabel = count.append("span");
+  limitControl = count.append("select").attr("id", "net-limit")
+    .attr("aria-describedby", "net-filter-scope")
+    .on("pointerdown focus", () => setPlaying(false));
+  limitControl.selectAll("option").data(LINK_LIMITS).join("option")
+    .attr("value", d => d).text(d => d);
+  limitControl.on("change", event => {
+    setPlaying(false);
+    filters[state.country ? "partnerLimit" : "globalLimit"] = +event.target.value;
+    draw();
+  });
+
+  const minimum = controls.append("label").attr("for", "net-min-trade");
+  minimum.append("span").text("Minimum trade (current US$)");
+  minimumControl = minimum.append("select").attr("id", "net-min-trade")
+    .on("pointerdown focus", () => setPlaying(false));
+  minimumControl.selectAll("option").data(MIN_TRADE).join("option")
+    .attr("value", d => d).text(d => d === 0 ? "No minimum" : data.money(d));
+  minimumControl.on("change", event => {
+    setPlaying(false);
+    filters.minTrade = +event.target.value;
+    draw();
+  });
+
+  controls.append("button").attr("type", "button").text("Reset map filters")
+    .on("click", () => {
+      setPlaying(false);
+      Object.assign(filters, DEFAULT_MAP_FILTERS);
+      draw();
+    });
+
+  filterStatus = d3.select(el).append("p").attr("class", "net-filter-status")
+    .attr("role", "status").attr("aria-live", "polite");
+  filterScope = d3.select(el).append("p").attr("class", "hint net-filter-scope")
+    .attr("id", "net-filter-scope");
+}
+
+function updateFilterStatus(flows) {
+  const selected = state.country;
+  limitLabel.text(selected ? "Partners per direction" : "Maximum links");
+  limitControl.property("value", selected ? filters.partnerLimit : filters.globalLimit);
+  minimumControl.property("value", filters.minTrade);
+
+  const counts = selected
+    ? `${linkCount(flows.filter(f => f.kind === "imports").length, "supplier")} and ` +
+      `${linkCount(flows.filter(f => f.kind === "exports").length, "customer")} for ${data.countryName(selected)}`
+    : `${linkCount(flows.length)} worldwide`;
+  const threshold = filters.minTrade ? ` · Minimum ${data.money(filters.minTrade)}` : "";
+  filterStatus.text(flows.length
+    ? `Showing ${counts} in ${state.year}${threshold}.`
+    : `No links meet these filters in ${state.year}. Lower the minimum trade or reset map filters.`);
+
+  filterScope.text("Filters change only the lines; totals and the other charts use all the data.");
+}
+
+function linkCount(count, kind = "") {
+  return `${count} ${kind ? kind + " " : ""}${count === 1 ? "link" : "links"}`;
 }
 
 
@@ -635,16 +712,20 @@ function draw() {
   const t = svg.transition().duration(state.playing ? 300 : 500);
 
   // Flows: the global top list, or the selected country's partners.
-  const globalTop = data.globalFlows(p, y, TOP_N);
+  const globalTop = data.globalFlows(p, y, data.getCore().meta.top_global);
+  const hasPosition = code => pos.has(code);
   let flows;
   if (sel) {
     const { imports, exports } = data.countryFlows(p, y, sel);
-    flows = [...imports.slice(0, TOP_PARTNERS).map(f => ({ ...f, kind: "imports" })),
-             ...exports.slice(0, TOP_PARTNERS).map(f => ({ ...f, kind: "exports" }))];
+    flows = [...selectMapLinks(imports, filters.partnerLimit, filters.minTrade, hasPosition)
+                 .map(f => ({ ...f, kind: "imports" })),
+             ...selectMapLinks(exports, filters.partnerLimit, filters.minTrade, hasPosition)
+                 .map(f => ({ ...f, kind: "exports" }))];
   } else {
-    flows = globalTop.map(f => ({ ...f, kind: "" }));
+    flows = selectMapLinks(globalTop, filters.globalLimit, filters.minTrade, hasPosition)
+      .map(f => ({ ...f, kind: "" }));
   }
-  flows = flows.filter(f => pos.has(f.e) && pos.has(f.i));
+  updateFilterStatus(flows);
   const width = d3.scaleSqrt([0, d3.max(globalTop, f => f.v) || 1], [0.6, 10]);
 
   layers.flows.selectAll("path")
@@ -701,7 +782,7 @@ function draw() {
     )
   )
   // With a brush (and no selected country), fade flows that don't touch a brushed country.
-  .style("opacity", f => brushing && !brushed.has(f.e) && !brushed.has(f.i) ? 0.08 : 0.85);
+  .style("opacity", f => mapLinkOpacity(f, sel, brushed));
 
 
   // Nodes: every country with a position that exported this year.
@@ -789,6 +870,10 @@ function draw() {
   } else {
     status.text(`Showing the ${flows.length} largest flows in ${y} · Values in current US$`);
   }
+  // Hide the hub key if a long country name would run the status line into it.
+  const hubKey = layers.legend.select(".net-legend-hub").style("display", null);
+  const statusEnd = status.node().getBBox().x + status.node().getBBox().width;
+  hubKey.style("display", statusEnd + 12 > hubKey.node().getBBox().x ? "none" : null);
 
   
 }

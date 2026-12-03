@@ -1,0 +1,8 @@
+{
+  "name": "the-chip-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  }
+}
