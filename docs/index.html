@@ -4,61 +4,98 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Chip Web</title>
-<!-- Page layout. Owner: Alex. Each view draws into its own <section>; see js/main.js. -->
+<!-- Introduction (presentation step 1): context, motivation, the data and our questions.
+     Owner: Saksham. The headline numbers are filled in from the data by js/story.js. -->
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/story.css">
 </head>
-<body class="loading">
+<body class="story-page loading">
 <header class="site-header">
   <div class="header-row">
     <div>
       <h1>The Chip Web</h1>
-      <p class="subtitle" id="subtitle">Who supplies the world's chips, and who depends on whom? Global integrated-circuit trade, 1995 to 2024.</p>
+      <p class="subtitle">Global trade in integrated circuits (HS 8542), 1995 to 2024</p>
     </div>
-    <nav class="site-nav" aria-label="Pages">
-      <a href="story.html">The story</a>
-      <a href="index.html" aria-current="page">Explore the data</a>
+    <nav class="site-nav" aria-label="Presentation sections">
+      <a href="index.html" aria-current="page"><span class="step">1</span>Introduction</a>
+      <a href="design.html"><span class="step">2</span>Design</a>
+      <a href="explore.html"><span class="step">3</span>Explore</a>
+      <a href="findings.html"><span class="step">4</span>Findings</a>
+      <a href="wrapup.html"><span class="step">5</span>Wrap-up</a>
     </nav>
-  </div>
-  <div class="controls">
-    <label>Product
-      <select id="product">
-        <option value="8542">Integrated circuits (HS 8542)</option>
-        <option value="8541">Other semiconductor devices (HS 8541)</option>
-      </select>
-    </label>
-    <span id="product-status" class="product-status" role="status" aria-live="polite" hidden></span>
-    <span id="selection" class="selection" hidden>
-      <span id="selection-name"></span>
-      <button id="clear-selection" type="button" aria-label="Clear the selected and highlighted countries">Clear</button>
-    </span>
   </div>
 </header>
 
-<!-- Two columns on wide screens: the map with the timeline under it, and a sidebar with the
-     scatterplot (next to the map, so brushing shows on the map) above the dependency panel.
-     Narrower screens stack them; see the @media rules in css/style.css. -->
-<main class="layout">
-  <div class="main-col">
-    <section id="network" class="panel panel-network" aria-label="Trade network map"></section>
-    <section id="timeline" class="panel panel-timeline" aria-label="Timeline"></section>
-  </div>
-  <aside class="side">
-    <section id="scatter" class="panel" aria-label="Concentration scatterplot"></section>
-    <section id="dependency" class="panel" aria-label="Country dependency"></section>
-  </aside>
+<main class="story">
+
+  <!-- Introduction: context, motivation, data, questions -->
+  <section class="story-intro" id="intro">
+    <p class="kicker">Introduction</p>
+    <h2 class="story-title">Almost everything electronic runs on chips. Who supplies them, and who depends on whom?</h2>
+    <p class="lead">The 2020–2022 chip shortage shut down car factories on several continents, and in 2022 the
+      U.S. began restricting chip exports to China. Both showed how much the world relies on a few places
+      for chips. We used 30 years of trade records to see how that came about.</p>
+
+    <div class="stat-row">
+      <div class="stat"><span class="stat-value" id="stat-trade">$996B</span>
+        <span class="stat-label">of integrated circuits traded across borders in 2024</span></div>
+      <div class="stat"><span class="stat-value" id="stat-growth">6.6×</span>
+        <span class="stat-label">growth since 1995 (<span id="stat-real">3.2×</span> after inflation)</span></div>
+      <div class="stat"><span class="stat-value" id="stat-asia">87.5%</span>
+        <span class="stat-label">of chip exports now come from East Asia &amp; Pacific (<span id="stat-asia-1995">60%</span> in 1995)</span></div>
+    </div>
+
+    <div class="intro-grid">
+      <div>
+        <h3>Why visualize it</h3>
+        <p>Chip trade is a web of about 200 countries, tens of thousands of country-to-country flows, and
+          thirty years of change. A table can tell you one number at a time; a linked map, timeline and
+          dependency view let you see who is connected to whom, and how that shifted.</p>
+      </div>
+      <div>
+        <h3>The data</h3>
+        <p>CEPII's BACI database records trade between about 200 countries each year. We use product code
+          HS 8542, integrated circuits, from 1995 to 2024: 228 countries and territories, in current US dollars.
+          Taiwan appears in the raw data as "Other Asia, nes", and we relabel it.</p>
+      </div>
+    </div>
+    <div class="intro-grid">
+      <div>
+        <h3>Our questions</h3>
+        <ol class="questions">
+          <li><b>Who supplies</b> the world's chips, and how has that changed?</li>
+          <li><b>How concentrated</b> is that supply?</li>
+          <li><b>Who depends on whom</b>, and how concentrated are those dependencies?</li>
+        </ol>
+      </div>
+      <div>
+        <h3>Today</h3>
+        <ol class="questions agenda">
+          <li><a href="design.html">Design</a>: our views and the choices behind them</li>
+          <li><a href="explore.html">Live demo</a> of the interactive explorer</li>
+          <li><a href="findings.html">Findings</a>: what the data shows</li>
+          <li><a href="wrapup.html">Wrap-up</a>: challenges and next steps</li>
+        </ol>
+      </div>
+    </div>
+    <p class="team-line">Joseph Hsin · Thomas Temperley · Saksham Singh · Kyungmin Kim · Alex Jung</p>
+  </section>
+
+
 </main>
 
+<nav class="pager" aria-label="Previous and next section">
+  <a class="next" href="design.html">Design →</a>
+</nav>
+
 <footer class="site-footer">
-  Dollar amounts are in current US dollars (not adjusted for inflation), except on the timeline when
-  “Adjust for inflation” is on.
-  Data: CEPII BACI (HS92, release 202601). Country positions: world-countries. Map: world-atlas / Natural Earth.
-  <a href="check.html">Data check page</a>
+  Data: CEPII BACI (HS92, release 202601). CS 43900, Purdue University, Fall 2026.
 </footer>
 
 <div id="loading-message" class="loading-message">Loading data…</div>
+<div id="story-tip" class="story-tip" role="status" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
-<script type="module" src="js/main.js"></script>
+<script type="module" src="js/story.js"></script>
 </body>
 </html>

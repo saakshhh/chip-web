@@ -1,10 +1,11 @@
-// The story page (story.html): headline numbers and the evidence chart for each finding.
+// Numbers and charts for the presentation pages: the headline numbers on the introduction
+// (index.html) and the evidence chart for each finding (findings.html).
 // Owner: Saksham.
 //
 // Every number on the page is computed here from the same data files the explorer uses, so the
 // text and the charts can't drift apart. Charts are plain D3; each has a hover tooltip.
 import { loadCore, getCore, years, countryName, regionColor, exportersInYear, importer,
-         exporter, countryFlows, worldSeries, money } from "./data.js";
+         exporter, countryFlows, globalFlows, worldSeries, money } from "./data.js";
 import { regionKey } from "./region-key.js";
 
 const P = "8542";
@@ -23,16 +24,21 @@ const tip = document.querySelector("#story-tip");
 async function start() {
   await loadCore();
   fillNumbers();
-  drawTreemap(document.querySelector("#chart-treemap"), LAST);
-  document.querySelector("#treemap-key").append(regionKey());
-  document.querySelectorAll(".segmented button").forEach(b => b.addEventListener("click", () => {
-    document.querySelectorAll(".segmented button").forEach(o => o.setAttribute("aria-pressed", String(o === b)));
-    drawTreemap(document.querySelector("#chart-treemap"), +b.dataset.year);
-  }));
-  drawValueShare();
-  drawConcentration(document.querySelector("#chart-concentration"));
-  drawJapan(document.querySelector("#chart-japan"));
-  drawTaiwan(document.querySelector("#chart-taiwan"));
+  // Each page has only some of the charts; draw the ones that are on this page.
+  const el = id => document.getElementById(id);
+  if (el("chart-treemap")) {
+    drawTreemap(el("chart-treemap"), LAST);
+    el("treemap-key").append(regionKey());
+    document.querySelectorAll(".segmented button").forEach(b => b.addEventListener("click", () => {
+      document.querySelectorAll(".segmented button").forEach(o => o.setAttribute("aria-pressed", String(o === b)));
+      drawTreemap(el("chart-treemap"), +b.dataset.year);
+    }));
+  }
+  if (el("chart-value")) drawValueShare();
+  if (el("chart-concentration")) drawConcentration(el("chart-concentration"));
+  if (el("chart-shocks")) drawShocks(el("chart-shocks"));
+  if (el("chart-japan")) drawJapan(el("chart-japan"));
+  if (el("chart-taiwan")) drawTaiwan(el("chart-taiwan"));
   document.body.classList.remove("loading");
 }
 
@@ -93,6 +99,15 @@ function fillNumbers() {
   set("stat-asia", fmtPct1(regionShare(LAST)));
   set("stat-asia-1995", fmtPct(regionShare(FIRST)));
 
+  // Finding 2: the three big drops and how long trade took to pass its old peak again.
+  for (const yr of [2001, 2009, 2023]) {
+    set(`shock-${yr}`, fmtPct(1 - at(yr).v / at(yr - 1).v));
+    const back = w.find(d => d.y > yr && d.v >= at(yr - 1).v);
+    const n = back ? back.y - yr : null;
+    set(`recover-${yr}`, n === null ? "not yet" : `${["", "one", "two", "three", "four"][n] ?? n} year${n === 1 ? "" : "s"}`);
+  }
+
+  if (!document.getElementById("india-growth")) return;
   const ind15 = importer(P, 2015, "IND"), ind24 = importer(P, LAST, "IND");
   set("india-growth", `${Math.round(ind24.imports / ind15.imports)}×`);
   set("india-imports", money(ind24.imports));
@@ -218,6 +233,86 @@ function drawConcentration(el) {
     const r = rows.find(d => d.y === yr);
     return `<b>${yr}</b>: top three supply ${fmtPct1(r.s)}<br>${r.who.join(", ")}`;
   });
+}
+
+// ---------- Finding 2: year-over-year change, with the big drops labeled ----------
+
+// Where each big drop hit hardest (read from the flows that fell most; the tooltip lists them).
+const SHOCK_NOTES = {
+  2001: "flows to and from the U.S.",
+  2009: "flows within Asia",
+  2023: "flows into China and Hong Kong",
+};
+
+function drawShocks(el) {
+  const W = 960, H = 330, M = { top: 20, right: 24, bottom: 30, left: 52 };
+  const w = worldSeries(P), at = y => w.find(d => d.y === y);
+  const rows = years().slice(1).map(y => ({ y, v: at(y).v, ch: at(y).v / at(y - 1).v - 1 }));
+  const revisions = new Set(getCore().events.filter(e => e.kind === "data").map(e => e.year));
+  const shocks = rows.filter(d => SHOCK_NOTES[d.y]);
+
+  const svg = svgIn(el, W, H, "Year-over-year change in world chip trade, 1996 to 2024, with drops in 2001, 2009 and 2023 labeled");
+  const x = d3.scaleBand(rows.map(d => d.y), [M.left, W - M.right]).padding(0.25);
+  const y = d3.scaleLinear([-0.35, 0.5], [H - M.bottom, M.top]);
+
+  svg.append("g").attr("class", "st-axis st-grid").attr("transform", `translate(${M.left},0)`)
+    .call(d3.axisLeft(y).ticks(8).tickFormat(d3.format("+.0%")).tickSize(-(W - M.left - M.right)))
+    .call(g => g.select(".domain").remove());
+  svg.append("g").attr("class", "st-axis").attr("transform", `translate(0,${H - M.bottom})`)
+    .call(d3.axisBottom(x).tickValues(rows.map(d => d.y).filter(yr => yr % 4 === 0)).tickSize(0))
+    .call(g => g.select(".domain").remove());
+
+  // Bars grow from zero; drops are dark so they stand out, growth stays quiet.
+  svg.append("g").selectAll("path").data(rows).join("path")
+    .attr("class", d => `st-bar ${d.ch < 0 ? "down" : "up"}${revisions.has(d.y) ? " revision" : ""}`)
+    .attr("d", d => {
+      const x0 = x(d.y), bw = x.bandwidth(), y0 = y(0), y1 = y(d.ch), r = Math.min(4, Math.abs(y1 - y0));
+      const s = d.ch < 0 ? -1 : 1;   // rounded end away from the zero line
+      return `M${x0},${y0}V${y1 + s * r}Q${x0},${y1} ${x0 + r},${y1}H${x0 + bw - r}Q${x0 + bw},${y1} ${x0 + bw},${y1 + s * r}V${y0}Z`;
+    });
+  svg.append("line").attr("class", "st-zero").attr("x1", M.left).attr("x2", W - M.right).attr("y1", y(0)).attr("y2", y(0));
+
+  // The 2017 jump is mostly a trade-code change, not real growth.
+  const big = rows.filter(d => revisions.has(d.y)).reduce((a, b) => (b.ch > a.ch ? b : a), { ch: -1 });
+  if (big.y) svg.append("text").attr("class", "st-revision-note").attr("x", x(big.y) + x.bandwidth() + 6)
+    .attr("y", y(big.ch) + 12).text("mostly a trade-code revision");
+
+  // Label each big drop under its bar: the size, then where it hit.
+  const last = shocks.at(-1)?.y;
+  const lab = svg.append("g").selectAll("text").data(shocks).join("text").attr("class", "st-note")
+    .attr("text-anchor", d => (d.y === last ? "end" : "middle"))
+    .attr("transform", d => `translate(${x(d.y) + (d.y === last ? x.bandwidth() : x.bandwidth() / 2)},${y(d.ch) + 20})`);
+  lab.append("tspan").attr("x", 0).text(d => `${d.y}: ${d3.format("+.0%")(d.ch)}`);
+  lab.append("tspan").attr("x", 0).attr("dy", 17).attr("class", "st-subnote").text(d => SHOCK_NOTES[d.y]);
+
+  // Hover anywhere in a year's column.
+  const rule = svg.append("rect").attr("class", "st-col-hover").attr("y", M.top).attr("height", H - M.bottom - M.top)
+    .attr("width", x.step()).style("opacity", 0);
+  svg.append("g").selectAll("rect").data(rows).join("rect")
+    .attr("x", d => x(d.y) - (x.step() - x.bandwidth()) / 2).attr("width", x.step())
+    .attr("y", M.top).attr("height", H - M.bottom - M.top).attr("fill", "transparent")
+    .on("pointermove", (event, d) => {
+      rule.attr("x", x(d.y) - (x.step() - x.bandwidth()) / 2).style("opacity", 1);
+      showTip(event, shockTip(d, revisions.has(d.y)));
+    })
+    .on("pointerleave", () => { rule.style("opacity", 0); hideTip(); });
+
+  legend(document.getElementById("shocks-legend"), [["#475569", "Trade fell"], [CONTEXT, "Trade grew"], ["#cbd5e1", "Year with a trade-code revision"]]);
+}
+
+function shockTip(d, revision) {
+  let html = `<b>${d.y}</b>: ${d3.format("+.1%")(d.ch)} vs ${d.y - 1}<br>World chip trade ${money(d.v)}`;
+  if (d.ch <= -0.1) {
+    // The strongest flows in both years whose value fell the most.
+    const before = new Map(globalFlows(P, d.y - 1).map(f => [`${f.e}|${f.i}`, f.v]));
+    const falls = globalFlows(P, d.y).filter(f => before.has(`${f.e}|${f.i}`))
+      .map(f => ({ f, drop: f.v - before.get(`${f.e}|${f.i}`), ch: f.v / before.get(`${f.e}|${f.i}`) - 1 }))
+      .sort((a, b) => a.drop - b.drop).slice(0, 3);
+    html += `<br><span class="quiet">Biggest falls:</span>` + falls.map(({ f, ch }) =>
+      `<br>${countryName(f.e)} → ${countryName(f.i)} ${fmtPct(ch)}`).join("");
+  }
+  if (revision) html += `<br><span class="quiet">Trade codes were revised this year; part of the change may be reclassification.</span>`;
+  return html;
 }
 
 // ---------- Finding 3: Japan's suppliers over time ----------

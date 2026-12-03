@@ -1,4 +1,4 @@
-/* Story page (story.html). Owner: Saksham. Uses the color and type tokens from style.css. */
+/* Presentation pages (index, design, findings, wrap-up). Owner: Saksham. Uses the color and type tokens from style.css. */
 
 .story { max-width: 1040px; margin: 0 auto; padding: 8px 16px 32px; }
 .story section { margin: 0 0 56px; }
@@ -34,6 +34,7 @@
 .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0 0 6px; font-size: 13px; color: var(--quiet); }
 .legend-item { display: inline-flex; align-items: center; gap: 6px; }
 .legend-swatch { width: 14px; height: 3px; border-radius: 2px; }
+.legend.bars .legend-swatch { width: 10px; height: 10px; }
 .live-link { display: inline-block; margin-top: 10px; font-weight: 600; color: var(--accent); text-decoration: none; }
 .live-link:hover { text-decoration: underline; }
 
@@ -51,6 +52,13 @@
 .st-end { font-size: 13px; fill: var(--ink); }
 .st-revision line { stroke: #9ca3af; stroke-dasharray: 3 3; }
 .st-revision text { font-size: 12px; fill: var(--quiet); }
+.st-bar.up { fill: #9aa4b1; }
+.st-bar.down { fill: #475569; }
+.st-bar.revision { fill: #cbd5e1; }
+.st-zero { stroke: #64748b; stroke-width: 1px; }
+.st-subnote { font-size: 13px; font-weight: 500; fill: var(--quiet); }
+.st-revision-note { font-size: 12px; fill: var(--quiet); }
+.st-col-hover { fill: var(--ink); fill-opacity: .06; pointer-events: none; }
 .st-bar-label { font-size: 15px; fill: var(--ink); }
 .st-bar-value { font-size: 14px; fill: var(--quiet); font-variant-numeric: tabular-nums; }
 .hover-rule { stroke: var(--ink); stroke-width: 1px; stroke-dasharray: 2 3; pointer-events: none; }
@@ -77,6 +85,65 @@
   color: #fff; font-size: 13px; line-height: 1.45; pointer-events: none; box-shadow: 0 4px 14px rgba(0, 0, 0, .18); }
 .story-tip[hidden] { display: none; }
 .tip-swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+
+/* Page headers on the presentation pages */
+.page-intro { margin: 0 0 40px; }
+.section-title { font-size: 22px !important; max-width: none !important; margin: 0 0 12px !important; }
+.team-line { margin-top: 24px !important; color: var(--quiet); font-weight: 600; }
+.agenda a { color: var(--accent); font-weight: 600; text-decoration: none; }
+.agenda a:hover { text-decoration: underline; }
+
+/* Design page: the view diagram */
+.diagram { display: grid; grid-template-columns: 1fr 1.2fr 1fr; grid-template-rows: auto auto; gap: 12px; align-items: stretch; }
+.diagram > div { display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 14px; border-radius: 10px;
+  background: var(--panel); border: 1px solid var(--line); text-align: center; }
+.diagram span { color: var(--quiet); font-size: 13px; }
+.d-hub { grid-column: 2; grid-row: 1 / span 2; background: #e8efff !important; border-color: #bfd0fb !important; }
+.d-hub b { color: var(--accent); font-size: 16px; }
+.diagram .d-box:nth-child(1) { grid-column: 1; grid-row: 1; }
+.diagram .d-box:nth-child(2) { grid-column: 1; grid-row: 2; }
+.diagram .d-box:nth-child(4) { grid-column: 3; grid-row: 1; }
+.diagram .d-box:nth-child(5) { grid-column: 3; grid-row: 2; }
+
+/* Design page: one card per view */
+.view-card { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 20px; align-items: start;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin: 0 0 16px; }
+.view-card img { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; display: block; }
+.view-card h3 { margin: 0 0 6px; font-size: 19px; }
+.view-card h4 { margin: 10px 0 4px; font-size: 14px; }
+.view-card p, .view-card li { font-size: 14.5px !important; line-height: 1.55 !important; }
+.view-card ul { margin: 0; padding-left: 18px; }
+.view-card li + li { margin-top: 4px; }
+.owner { margin: 0 0 2px !important; font-size: 12.5px !important; font-weight: 700; color: var(--quiet); text-transform: uppercase; letter-spacing: .03em; }
+.interact { margin-top: 10px !important; color: var(--quiet); }
+
+/* Design page: color scales */
+.color-grid { display: grid; gap: 12px; }
+.color-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 20px; align-items: center;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+.color-row h4 { margin: 0 0 4px; font-size: 15px; }
+.color-row p { margin: 0 !important; font-size: 14.5px !important; }
+.swatches { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.sw { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink); }
+.sw-chip { width: 22px; height: 22px; border-radius: 5px; flex: none; }
+
+/* Design page: failures table and lists */
+.table-wrap { overflow-x: auto; }
+.fix-table { width: 100%; border-collapse: collapse; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; font-size: 14.5px; }
+.fix-table th, .fix-table td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.fix-table th { background: #f1f4f7; font-size: 13px; text-transform: uppercase; letter-spacing: .03em; color: var(--quiet); }
+.fix-table tr:last-child td { border-bottom: 0; }
+.change-list { margin: 0; padding-left: 20px; max-width: 80ch; font-size: 15.5px; line-height: 1.6; }
+.change-list li + li { margin-top: 8px; }
+
+/* Wrap-up page */
+.credits p { font-size: 14px !important; color: var(--quiet); }
+
+@media (max-width: 760px) {
+  .view-card, .color-row { grid-template-columns: 1fr; }
+  .diagram { grid-template-columns: 1fr; }
+  .diagram > div { grid-column: 1 !important; grid-row: auto !important; }
+}
 
 @media (max-width: 760px) {
   .stat-row, .intro-grid, .pair, .f3-grid { grid-template-columns: 1fr; }

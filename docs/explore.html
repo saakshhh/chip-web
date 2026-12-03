@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Chip Web: explore</title>
+<!-- Page layout. Owner: Alex. Each view draws into its own <section>; see js/main.js. -->
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="loading">
+<header class="site-header">
+  <div class="header-row">
+    <div>
+      <h1>The Chip Web</h1>
+      <p class="subtitle" id="subtitle">Who supplies the world's chips, and who depends on whom? Global integrated-circuit trade, 1995 to 2024.</p>
+    </div>
+    <nav class="site-nav" aria-label="Presentation sections">
+      <a href="index.html"><span class="step">1</span>Introduction</a>
+      <a href="design.html"><span class="step">2</span>Design</a>
+      <a href="explore.html" aria-current="page"><span class="step">3</span>Explore</a>
+      <a href="findings.html"><span class="step">4</span>Findings</a>
+      <a href="wrapup.html"><span class="step">5</span>Wrap-up</a>
+    </nav>
+  </div>
+  <div class="controls">
+    <label>Product
+      <select id="product">
+        <option value="8542">Integrated circuits (HS 8542)</option>
+        <option value="8541">Other semiconductor devices (HS 8541)</option>
+      </select>
+    </label>
+    <span id="product-status" class="product-status" role="status" aria-live="polite" hidden></span>
+    <span id="selection" class="selection" hidden>
+      <span id="selection-name"></span>
+      <button id="clear-selection" type="button" aria-label="Clear the selected and highlighted countries">Clear</button>
+    </span>
+  </div>
+</header>
+
+<!-- Two columns on wide screens: the map with the timeline under it, and a sidebar with the
+     scatterplot (next to the map, so brushing shows on the map) above the dependency panel.
+     Narrower screens stack them; see the @media rules in css/style.css. -->
+<main class="layout">
+  <div class="main-col">
+    <section id="network" class="panel panel-network" aria-label="Trade network map"></section>
+    <section id="timeline" class="panel panel-timeline" aria-label="Timeline"></section>
+  </div>
+  <aside class="side">
+    <section id="scatter" class="panel" aria-label="Concentration scatterplot"></section>
+    <section id="dependency" class="panel" aria-label="Country dependency"></section>
+  </aside>
+</main>
+
+<nav class="pager" aria-label="Previous and next section">
+  <a class="back" href="design.html">← Design</a>
+  <a class="next" href="findings.html">Findings →</a>
+</nav>
+
+<footer class="site-footer">
+  Dollar amounts are in current US dollars (not adjusted for inflation), except on the timeline when
+  “Adjust for inflation” is on.
+  Data: CEPII BACI (HS92, release 202601). Country positions: world-countries. Map: world-atlas / Natural Earth.
+  <a href="check.html">Data check page</a>
+</footer>
+
+<div id="loading-message" class="loading-message">Loading data…</div>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

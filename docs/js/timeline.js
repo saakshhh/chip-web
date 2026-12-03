@@ -157,18 +157,41 @@ function drawEvents() {
     .call(g => g.select("title").text(d => [d.year, ...d.events.map(e => `${e.label}: ${e.detail}`)].join("\n")));
 }
 
-// Event years alternate between a high and a low row so neighbouring labels don't collide.
-const TIER_H = 18;   // how much lower the alternating years sit (2nd, 4th... event year)
-const STACK_H = 14;  // gap between labels in the same year (e.g. the two 2022 labels)
+// Event labels sit in rows above the chart. Each year's labels form one block (two events in the
+// same year stack), and each block goes in the highest row where it doesn't overlap a block already
+// placed or the unit label, so neighbouring labels never collide.
+const ROW0 = 10;     // y of the top row
+const STACK_H = 15;  // row height, also the gap between labels in the same year (e.g. the two 2022 labels)
+const ROWS = 3;      // rows available above the plot
 function layoutEvents(events) {
-  return d3.groups(events, e => e.year).sort((a, b) => a[0] - b[0]).map(([year, evs], i) => {
-    const ty = 10 + (i % 2) * TIER_H;   // alternate: high, low, high, low...
+  const probe = svg.append("g").attr("class", "tl-event").append("text").attr("visibility", "hidden");
+  const width = label => probe.text(label).node().getComputedTextLength();
+  const unitRow = Math.round((M.top - 16 - ROW0) / STACK_H);   // the row the unit label shares
+  const unitW = Math.max(280, svg.select(".tl-unit").node()?.getComputedTextLength() || 0);
+  const placed = [{ x0: 0, x1: unitW + 12, r0: unitRow, r1: unitRow }];
+  // Place stacked years first (they need two rows), then the rest from left to right.
+  const byYear = d3.groups(events, e => e.year).sort((a, b) => a[0] - b[0]);
+  const order = byYear.slice().sort((a, b) => b[1].length - a[1].length || a[0] - b[0]);
+  const rowOf = new Map();
+  for (const [year, evs] of order) {
+    const tx = x(year), half = d3.max(evs, e => width(e.label)) / 2 + 6;
+    const block = { x0: tx - half, x1: tx + half };
+    const fits = r => placed.every(p => p.r1 < r || p.r0 > r + evs.length - 1 || p.x1 < block.x0 || p.x0 > block.x1);
+    let row = d3.range(ROWS - evs.length + 1).find(fits);
+    if (row === undefined) row = 0;
+    placed.push({ ...block, r0: row, r1: row + evs.length - 1 });
+    rowOf.set(year, row);
+  }
+  const groups = byYear.map(([year, evs]) => {
+    const ty = ROW0 + rowOf.get(year) * STACK_H;
     return {
       year, events: evs, tx: x(year), ty,
       kind: evs.some(e => e.kind === "world") ? "world" : "data",
       y1: ty + (evs.length - 1) * STACK_H + 4, y2: H - M.bottom,
     };
   });
+  probe.node().parentNode.remove();
+  return groups;
 }
 
 function drawPeriods() {

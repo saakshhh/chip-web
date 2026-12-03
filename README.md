@@ -7,9 +7,15 @@ chips to whom, which countries depend on just one or two suppliers, and how all 
 shifted around events like the chip shortage and the 2022 U.S. export controls.
 
 **Live site:** https://saakshhh.github.io/chip-web/
-(A first working version: the map, timeline, supplier panel and scatterplot are linked, but
-every view still has a to-do list. The original data check page is at
-[check.html](https://saakshhh.github.io/chip-web/check.html).)
+
+The site is laid out in the order of our presentation, with a menu at the top of every page:
+1. [Introduction](https://saakshhh.github.io/chip-web/): context, the data and our questions
+2. [Design](https://saakshhh.github.io/chip-web/design.html): each view, color choices, what failed and what changed
+3. [Explore](https://saakshhh.github.io/chip-web/explore.html): the interactive explorer (live demo)
+4. [Findings](https://saakshhh.github.io/chip-web/findings.html): four findings with evidence charts
+5. [Wrap-up](https://saakshhh.github.io/chip-web/wrapup.html): challenges, extensions and who built what
+
+The original data check page is at [check.html](https://saakshhh.github.io/chip-web/check.html).
 
 **Team:** Joseph Hsin, Thomas Temperley, Saksham Singh, Kyungmin Kim, Alex Jung
 
@@ -17,14 +23,14 @@ every view still has a to-do list. The original data check page is at
 
 | Part | Lead | Files |
 |---|---|---|
-| Data and metrics | Saksham | `pipeline/`, `docs/js/data.js` |
+| Data, metrics and presentation pages | Saksham | `pipeline/`, `docs/js/data.js`, `docs/index.html`, `docs/design.html`, `docs/findings.html`, `docs/wrapup.html`, `docs/js/story.js`, `docs/css/story.css` |
 | Trade network (the map) | Joseph | `docs/js/network.js` |
 | Timeline and events | Thomas | `docs/js/timeline.js` |
 | Dependency and concentration views | Kyungmin | `docs/js/dependency.js`, `docs/js/scatter.js` |
-| Interface and integration | Alex | `docs/index.html`, `docs/css/style.css`, `docs/js/main.js`, `docs/js/state.js` |
+| Interface and integration | Alex | `docs/explore.html`, `docs/css/style.css`, `docs/js/main.js`, `docs/js/state.js` |
 
 Leads are responsible for getting their part done, but we're building this together, so
-jump in anywhere. Each view file starts with a TODO list of what's left.
+jump in anywhere.
 
 ## Getting started
 
@@ -37,7 +43,7 @@ cd chip-web
 python3 -m http.server 8000 --directory docs
 ```
 
-Then open http://localhost:8000. (Opening `index.html` directly by double-clicking won't
+Then open http://localhost:8000 (the explorer is at http://localhost:8000/explore.html). (Opening `index.html` directly by double-clicking won't
 work, because browsers block it from loading the data files.) After you edit a file, just
 refresh the page.
 
@@ -45,13 +51,17 @@ refresh the page.
 
 ```
 docs/                 the website (GitHub Pages serves this folder)
-  story.html          the guided story: context, four findings with evidence charts, then a link to the explorer
-  index.html          the interactive explorer: one <section> per view
+  index.html          1. Introduction (the home page)
+  design.html         2. Design: the views, color scales, failures and changes (screenshots in img/)
+  explore.html        3. The interactive explorer: one <section> per view
+  findings.html       4. Findings with evidence charts
+  wrapup.html         5. Wrap-up: challenges, extensions, team
   check.html          the original data check page
-  css/style.css       all styles, with a section for each view
+  css/style.css       explorer styles, with a section for each view, plus the shared page menu
+  css/story.css       styles for the presentation pages
   js/
     main.js           starts everything: loads data, creates the views, page controls
-    story.js          the story page's numbers and charts (treemap, line charts, bar chart)
+    story.js          numbers and charts for the introduction and findings pages
     state.js          the shared selection (year, product, country, brushed countries)
     data.js           loads the JSON and has helpers for looking things up
     network.js        the map

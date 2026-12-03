@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Chip Web: the story</title>
-<!-- The guided story: context, four findings with evidence charts, then a handoff to the
-     interactive explorer (index.html). Owner: Saksham. Charts are drawn by js/story.js. -->
+<title>The Chip Web: findings</title>
+<!-- Findings (presentation step 4): four findings with evidence charts and links into the
+     explorer. Owner: Saksham. Charts are drawn by js/story.js. -->
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/story.css">
 </head>
@@ -16,49 +16,23 @@
       <h1>The Chip Web</h1>
       <p class="subtitle">Global trade in integrated circuits (HS 8542), 1995 to 2024</p>
     </div>
-    <nav class="site-nav" aria-label="Pages">
-      <a href="story.html" aria-current="page">The story</a>
-      <a href="index.html">Explore the data</a>
+    <nav class="site-nav" aria-label="Presentation sections">
+      <a href="index.html"><span class="step">1</span>Introduction</a>
+      <a href="design.html"><span class="step">2</span>Design</a>
+      <a href="explore.html"><span class="step">3</span>Explore</a>
+      <a href="findings.html" aria-current="page"><span class="step">4</span>Findings</a>
+      <a href="wrapup.html"><span class="step">5</span>Wrap-up</a>
     </nav>
   </div>
 </header>
 
 <main class="story">
 
-  <!-- Introduction: context, motivation, data, questions -->
-  <section class="story-intro" id="intro">
-    <p class="kicker">Introduction</p>
-    <h2 class="story-title">Almost everything electronic runs on chips. Who supplies them, and who depends on whom?</h2>
-    <p class="lead">The 2020–2022 chip shortage shut down car factories on several continents, and in 2022 the
-      U.S. began restricting chip exports to China. Both showed how much the world relies on a few places
-      for chips. We used 30 years of trade records to see how that came about.</p>
-
-    <div class="stat-row">
-      <div class="stat"><span class="stat-value" id="stat-trade">$996B</span>
-        <span class="stat-label">of integrated circuits traded across borders in 2024</span></div>
-      <div class="stat"><span class="stat-value" id="stat-growth">6.6×</span>
-        <span class="stat-label">growth since 1995 (<span id="stat-real">3.2×</span> after inflation)</span></div>
-      <div class="stat"><span class="stat-value" id="stat-asia">87.5%</span>
-        <span class="stat-label">of chip exports now come from East Asia &amp; Pacific (<span id="stat-asia-1995">60%</span> in 1995)</span></div>
-    </div>
-
-    <div class="intro-grid">
-      <div>
-        <h3>The data</h3>
-        <p>CEPII's BACI database records trade between about 200 countries each year. We use product code
-          HS 8542, integrated circuits, from 1995 to 2024: 228 countries and territories, in current US dollars.
-          Taiwan appears in the raw data as "Other Asia, nes", and we relabel it.</p>
-      </div>
-      <div>
-        <h3>Our questions</h3>
-        <ol class="questions">
-          <li><b>Who supplies</b> the world's chips, and how has that changed?</li>
-          <li><b>How concentrated</b> is that supply?</li>
-          <li><b>Who depends on whom</b>, and how risky are those dependencies?</li>
-        </ol>
-      </div>
-    </div>
-  </section>
+  <header class="page-intro">
+    <p class="kicker">Findings</p>
+    <h2 class="story-title">What thirty years of chip trade show</h2>
+    <p class="lead">Four findings, each answering one of our questions, with the chart that shows it. Hover any chart for exact values, or open a country in the explorer.</p>
+  </header>
 
   <!-- Finding 1 -->
   <section class="finding" id="finding-1" aria-labelledby="f1-title">
@@ -105,6 +79,19 @@
         <span class="quiet">(hover a year to see who the top three were)</span></figcaption>
       <div id="chart-concentration" class="chart"></div>
     </figure>
+    <p>The network also shrank three times. World chip trade fell <span id="shock-2001">18%</span> in 2001,
+      <span id="shock-2009">18%</span> in 2009 and <span id="shock-2023">13%</span> in 2023, and each drop hit a
+      different part of the network: flows to and from the United States in 2001, flows within Asia (such as
+      Taiwan to Hong Kong) in 2009, and flows into China and Hong Kong in 2023. Trade passed its old peak again
+      <span id="recover-2001">two years</span> after 2001 and <span id="recover-2009">one year</span> after 2009,
+      but in 2024 it was still below its 2022 level. These are dollar values, so falling chip prices also count
+      as drops.</p>
+    <figure class="chart-card">
+      <figcaption><b>Change in world chip trade from the year before</b>
+        <span class="quiet">(hover a year to see which flows fell most)</span></figcaption>
+      <div class="legend bars" id="shocks-legend"></div>
+      <div id="chart-shocks" class="chart"></div>
+    </figure>
   </section>
 
   <!-- Finding 3 -->
@@ -121,14 +108,14 @@
           <span class="quiet">(share of Japan's chip imports)</span></figcaption>
         <div class="legend" id="japan-legend"></div>
         <div id="chart-japan" class="chart"></div>
-        <a class="live-link" href="index.html?country=JPN">Open Japan in the explorer →</a>
+        <a class="live-link" href="explore.html?country=JPN">Open Japan in the explorer →</a>
       </figure>
       <aside class="callout">
         <p class="callout-number" id="india-growth">14×</p>
         <p>growth in India's chip imports since 2015, to <b id="india-imports">$22.9B</b> in 2024.</p>
         <p><b id="india-china">45%</b> come from China, and the top three suppliers (China, Taiwan, South Korea)
           provide <b id="india-top3">87%</b>.</p>
-        <a class="live-link" href="index.html?country=IND">Open India in the explorer →</a>
+        <a class="live-link" href="explore.html?country=IND">Open India in the explorer →</a>
       </aside>
     </div>
   </section>
@@ -136,16 +123,16 @@
   <!-- Finding 4 -->
   <section class="finding" id="finding-4" aria-labelledby="f4-title">
     <p class="kicker">Finding 4 · Why it's a network</p>
-    <h2 id="f4-title">Most chips move around Asia, not straight to the West.</h2>
+    <h2 id="f4-title">The largest direct chip flows are concentrated within Asia.</h2>
     <p>Taiwan sends 60% of its chip exports to China, Hong Kong and Singapore, and only 5% directly to the
-      United States. The seven biggest chip importers are all Asian producers. This pattern is consistent with a
+      United States. The seven biggest chip importers are all Asian economies. This pattern is consistent with a
       multi-stage semiconductor supply chain, where components can cross borders several times before reaching
       final consumers. That is why these trade flows should not be interpreted as final consumption.</p>
     <figure class="chart-card">
       <figcaption><b>Where Taiwan's chip exports go, 2024</b>
         <span class="quiet">(share of Taiwan's chip exports)</span></figcaption>
       <div id="chart-taiwan" class="chart"></div>
-      <a class="live-link" href="index.html?country=TWN">Open Taiwan in the explorer →</a>
+      <a class="live-link" href="explore.html?country=TWN">Open Taiwan in the explorer →</a>
     </figure>
   </section>
 
@@ -162,13 +149,12 @@
     </ul>
   </section>
 
-  <section class="explore-cta">
-    <h2>Now explore it yourself</h2>
-    <p>Click any country to see its suppliers and customers, play the years forward, and compare two countries
-      side by side.</p>
-    <a class="button-primary" href="index.html">Explore the data →</a>
-  </section>
 </main>
+
+<nav class="pager" aria-label="Previous and next section">
+  <a class="back" href="explore.html">← Explore</a>
+  <a class="next" href="wrapup.html">Wrap-up →</a>
+</nav>
 
 <footer class="site-footer">
   Dollar amounts are in current US dollars unless noted. Data: CEPII BACI (HS92, release 202601).

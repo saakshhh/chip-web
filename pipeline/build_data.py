@@ -56,6 +56,8 @@ ISO3_OVERRIDES = {
 }
 
 EVENTS = [
+    {"year": 2001, "label": "Dot-com bust", "kind": "world",
+     "detail": "World chip trade fell about 18% in 2001 during the dot-com downturn."},
     {"year": 2009, "label": "Financial crisis", "kind": "world",
      "detail": "Global trade fell during the 2008 to 2009 financial crisis."},
     {"year": 2017, "label": "HS 2017 revision", "kind": "data",

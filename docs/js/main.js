@@ -134,7 +134,7 @@ async function start() {
   document.body.classList.remove("loading");
 }
 
-// Links from the story page open a country directly, e.g. index.html?country=JPN&year=2010.
+// Links from the findings page open a country directly, e.g. explore.html?country=JPN&year=2010.
 function openFromLink() {
   const params = new URLSearchParams(location.search);
   const year = Number(params.get("year"));

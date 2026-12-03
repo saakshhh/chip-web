@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Chip Web: wrap-up</title>
+<!-- Wrap-up (presentation step 5): challenges, extensions, team contributions and credits.
+     Owner: Saksham. -->
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/story.css">
+</head>
+<body class="story-page">
+<header class="site-header">
+  <div class="header-row">
+    <div>
+      <h1>The Chip Web</h1>
+      <p class="subtitle">Global trade in integrated circuits (HS 8542), 1995 to 2024</p>
+    </div>
+    <nav class="site-nav" aria-label="Presentation sections">
+      <a href="index.html"><span class="step">1</span>Introduction</a>
+      <a href="design.html"><span class="step">2</span>Design</a>
+      <a href="explore.html"><span class="step">3</span>Explore</a>
+      <a href="findings.html"><span class="step">4</span>Findings</a>
+      <a href="wrapup.html" aria-current="page"><span class="step">5</span>Wrap-up</a>
+    </nav>
+  </div>
+</header>
+
+<main class="story">
+
+  <header class="page-intro">
+    <p class="kicker">Wrap-up</p>
+    <h2 class="story-title">What we learned, and where this could go next</h2>
+    <p class="lead">Chip trade grew more than six-fold, became heavily centered in East Asia, and reached its
+      highest exporter concentration in our 1995–2024 series, while some countries developed highly
+      concentrated supplier dependencies.</p>
+  </header>
+
+  <section aria-labelledby="ch-title">
+    <h2 id="ch-title" class="section-title">Challenges</h2>
+    <ul class="change-list"><li><b>Geography vs. readability.</b> Countries in East Asia sit on top of each other on a real map. We kept true positions and moved circles only as far as needed, then froze them so the map stays stable over time.</li><li><b>Coordinating many selections.</b> A year, a product, a country, a brushed group and a comparison all interact. We settled on shared rules (one focus at a time, Esc clears everything) after finding cases where views contradicted each other.</li><li><b>Representing simplified data honestly.</b> The browser data lists each country's top five suppliers. We show “all others” explicitly and leave missing years as gaps, so nothing looks like zero trade.</li><li><b>Trade isn't production.</b> Chips can cross borders several times before reaching final consumers, and hubs like Hong Kong re-export most of what they import. We flag hubs and avoid claims about who makes chips.</li><li><b>Five people, one codebase.</b> Every change went through a pull request and was tested on top of the latest version before merging, which caught conflicts between features early.</li></ul>
+  </section>
+
+  <section aria-labelledby="ext-title">
+    <h2 id="ext-title" class="section-title">Extensions</h2>
+    <ul class="change-list"><li><b>Add production data.</b> Combine trade with chip manufacturing capacity by country, to separate where chips are made from where they pass through.</li><li><b>Follow the whole supply chain.</b> Add chipmaking equipment and materials (other HS codes) to show dependencies upstream of the chips themselves.</li><li><b>Data after 2024.</b> Two more years would show whether the 2022 export controls changed trade patterns, which our data can't yet answer.</li><li><b>Disruption scenarios.</b> Let users remove a supplier, for example Taiwan, and see which importers lose the largest share of their chips.</li><li><b>Better on phones.</b> The map and timeline are built for laptop screens; a simplified mobile layout would make the explorer usable anywhere.</li></ul>
+  </section>
+
+  <section class="explore-cta">
+    <h2>Thank you. Questions?</h2>
+    <p>The site is public: <b>saakshhh.github.io/chip-web</b></p>
+    <a class="button-primary" href="explore.html">Explore the data →</a>
+  </section>
+
+  <section class="credits" aria-labelledby="credits-title">
+    <h2 id="credits-title" class="section-title">Credits</h2>
+    <p>Trade data: CEPII BACI (Gaulier and Zignago, 2010), HS92 release 202601. Country names and positions:
+      world-countries (mledoze). Map shapes: world-atlas, from Natural Earth. Inflation: U.S. CPI-U (FRED).
+      Built with D3.js. CS 43900, Introduction to Data Visualization, Purdue University, Fall 2026.</p>
+  </section>
+</main>
+
+<nav class="pager" aria-label="Previous and next section">
+  <a class="back" href="findings.html">← Findings</a>
+</nav>
+
+<footer class="site-footer">
+  Joseph Hsin · Thomas Temperley · Saksham Singh · Kyungmin Kim · Alex Jung
+</footer>
+</body>
+</html>
