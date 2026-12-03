@@ -178,6 +178,17 @@ export function init(el) {
     .attr("fill", "#475569")
     .attr("font-size", "11px");
 
+  // Dashed outline = re-export hub, at the right end of the status row.
+  const hubKey = layers.legend.append("g").attr("class", "net-legend-hub");
+  const hubText = hubKey.append("text")
+    .attr("x", legendWidth - 14).attr("y", 19).attr("text-anchor", "end")
+    .attr("fill", "#475569").attr("font-size", "11px")
+    .text("Dashed outline = re-export hub");
+  hubKey.append("circle")
+    .attr("class", "net-node hub")
+    .attr("cx", legendWidth - 14 - hubText.node().getComputedTextLength() - 10).attr("cy", 15)
+    .attr("r", 5).attr("fill", "#94a3b8").style("cursor", "default");
+
   // ----- Node size: left half -----
   layers.legend.append("text")
     .attr("x", 14)
@@ -374,11 +385,7 @@ function updateFilterStatus(flows) {
     ? `Showing ${counts} in ${state.year}${threshold}.`
     : `No links meet these filters in ${state.year}. Lower the minimum trade or reset map filters.`);
 
-  const meta = data.getCore().meta;
-  filterScope.text((selected
-    ? "Limits apply separately to suppliers and customers. Some smaller links are not in the available data. "
-    : `Choose from up to ${meta.top_global} largest links per year. `) +
-    "Map filters only change lines; country totals and concentration charts keep the full data.");
+  filterScope.text("Filters change only the lines; totals and the other charts use all the data.");
 }
 
 function linkCount(count, kind = "") {
@@ -861,8 +868,12 @@ function draw() {
     status.append("tspan").style("fill", "var(--exports)").attr("font-weight", 600).text("Orange lines");
     status.append("tspan").text(": its customers (its exports) · Values in current US$");
   } else {
-    status.text(`Showing ${flows.length} filtered flows in ${y} · Values in current US$`);
+    status.text(`Showing the ${flows.length} largest flows in ${y} · Values in current US$`);
   }
+  // Hide the hub key if a long country name would run the status line into it.
+  const hubKey = layers.legend.select(".net-legend-hub").style("display", null);
+  const statusEnd = status.node().getBBox().x + status.node().getBBox().width;
+  hubKey.style("display", statusEnd + 12 > hubKey.node().getBBox().x ? "none" : null);
 
   
 }
