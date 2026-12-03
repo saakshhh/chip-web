@@ -131,6 +131,11 @@ body.loading .loading-message { display: grid; }
   min-width: 0;
 }
 
+/* Keep charts at their natural size when a comparison card is wider than the side panel. */
+.dep-country svg {
+  max-width: 420px;
+}
+
 .dep-stats {
   flex-wrap: wrap;
   gap: 6px 14px;
