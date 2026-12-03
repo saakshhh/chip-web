@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Chip Web: design</title>
+<!-- Design (presentation step 2): each view and why it looks the way it does, the color scales,
+     what failed at first, and changes from the proposal. Owner: Saksham. Screenshots are in img/. -->
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/story.css">
+</head>
+<body class="story-page">
+<header class="site-header">
+  <div class="header-row">
+    <div>
+      <h1>The Chip Web</h1>
+      <p class="subtitle">Global trade in integrated circuits (HS 8542), 1995 to 2024</p>
+    </div>
+    <nav class="site-nav" aria-label="Presentation sections">
+      <a href="index.html"><span class="step">1</span>Introduction</a>
+      <a href="design.html" aria-current="page"><span class="step">2</span>Design</a>
+      <a href="explore.html"><span class="step">3</span>Explore</a>
+      <a href="findings.html"><span class="step">4</span>Findings</a>
+      <a href="wrapup.html"><span class="step">5</span>Wrap-up</a>
+    </nav>
+  </div>
+</header>
+
+<main class="story design">
+
+  <header class="page-intro">
+    <p class="kicker">Design</p>
+    <h2 class="story-title">Four linked views, one shared selection</h2>
+    <p class="lead">Each view answers one of our questions, and all of them share the same year, product and
+      selected country, so a click in one updates the rest. We built it with D3 because these linked,
+      custom views (a network laid out on a map, linked brushing, synchronized playback) go beyond what
+      standard charting tools offer.</p>
+  </header>
+
+  <section aria-labelledby="links-title">
+    <h2 id="links-title" class="section-title">How the views fit together</h2>
+    <div class="diagram" role="img" aria-label="The map, timeline, scatterplot and dependency panel all read and update one shared selection">
+      <div class="d-box"><b>Trade network</b><span>who trades with whom</span></div>
+      <div class="d-box"><b>Timeline</b><span>how it changed over time</span></div>
+      <div class="d-hub"><b>Shared selection</b><span>year · product · country · brushed group</span></div>
+      <div class="d-box"><b>Scatterplot</b><span>how concentrated each importer is</span></div>
+      <div class="d-box"><b>Dependency panel</b><span>where one country buys its chips</span></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="views-title">
+    <h2 id="views-title" class="section-title">The views and why they look this way</h2>
+
+    <article class="view-card">
+      <img src="img/design-network.jpg" alt="The trade network map with Taiwan selected">
+      <div>
+        <p class="owner">Joseph · network.js</p>
+        <h3>Trade network map</h3>
+        <p>Each country is a circle at its location, sized by its chip exports. Lines are the year's largest trade flows, with width showing value. Clicking a country shows its suppliers in blue and its customers in orange.</p>
+        <h4>Why this design</h4>
+        <ul><li><b>Geographic positions</b> keep a familiar mental map: people already know where Taiwan or the United States is, so they can read the network without learning a new layout.</li><li><b>Pacific-centered, equal-area projection</b> (Equal Earth) keeps East Asia and the Americas on one screen without inflating far-north countries.</li><li><b>Collision layout, then frozen:</b> circles move only enough to stop overlapping in crowded East Asia, and stay put across years so nothing jumps during playback.</li><li><b>Tapered lines</b> show direction, wide at the exporter and narrow at the importer, without cluttering the map with arrowheads.</li><li><b>Top 60 flows</b> in the overview avoid a tangled “hairball”; a selected country shows its top 8 suppliers and customers.</li></ul>
+        <p class="interact"><b>Interaction:</b> click a country, hover for exact values, scroll to zoom, drag to pan, double-click to reset.</p>
+      </div>
+    </article>
+    <article class="view-card">
+      <img src="img/design-timeline.jpg" alt="The timeline with two periods selected for comparison">
+      <div>
+        <p class="owner">Thomas · timeline.js</p>
+        <h3>Timeline</h3>
+        <p>World chip trade by year, with the selected year marked and key events annotated. It also drives the whole page: the slider and Play change the year in every view.</p>
+        <h4>Why this design</h4>
+        <ul><li><b>Two kinds of event markers:</b> real-world events (amber) versus trade-code revisions (grey), so a jump caused by reclassification isn't mistaken for real growth.</li><li><b>Inflation toggle</b> converts to constant 2024 dollars, which makes decades fairly comparable.</li><li><b>Period comparison:</b> drag across two spans to compare their average trade and growth, with a note when a span crosses a code revision.</li><li><b>Playback pauses</b> when you click a country, brush or change product, so the year never moves while you are reading a result.</li></ul>
+        <p class="interact"><b>Interaction:</b> slider, Play with speeds from 0.5× to 4×, click to jump to a year, drag to compare two periods.</p>
+      </div>
+    </article>
+    <article class="view-card">
+      <img src="img/design-scatter.jpg" alt="The concentration scatterplot with a group of countries brushed">
+      <div>
+        <p class="owner">Kyungmin · scatter.js</p>
+        <h3>Concentration scatterplot</h3>
+        <p>One dot per importing country: chip imports on the horizontal axis and supplier concentration (HHI) on the vertical axis.</p>
+        <h4>Why this design</h4>
+        <ul><li><b>HHI</b> (the sum of squared supplier shares) is a standard concentration measure: near 0 means many suppliers, 1 means a single supplier.</li><li><b>Log scale</b> for imports, because countries range from $100M to over $200B; a linear axis would squash almost every country into one corner.</li><li><b>Reading it:</b> the top-right holds large importers with the most concentrated supplier bases.</li><li><b>Linked brushing:</b> dragging a box highlights that group on the map, connecting “how concentrated” to “where”.</li></ul>
+        <p class="interact"><b>Interaction:</b> brush a group, click a dot to select a country, switch the axis to total trade.</p>
+      </div>
+    </article>
+    <article class="view-card">
+      <img src="img/design-dependency.jpg" alt="The dependency panel for Japan with its supplier history open">
+      <div>
+        <p class="owner">Kyungmin · dependency.js</p>
+        <h3>Dependency panel</h3>
+        <p>Where the selected country buys its chips: its top five suppliers and “all others” for the year, with its supplier shares and HHI over time.</p>
+        <h4>Why this design</h4>
+        <ul><li><b>Sorted bars</b> make shares easy to compare exactly, which a pie chart would not.</li><li><b>A stacked area over time</b> shows how a dependency builds up, such as Taiwan's band growing in Japan's imports.</li><li><b>The same four suppliers every year</b>, so a band never changes identity while the slider moves.</li><li><b>“All others” is shown explicitly</b>, so suppliers outside the top five never look like zero trade.</li></ul>
+        <p class="interact"><b>Interaction:</b> pick “Compare with” for a second country side by side, open or close the history.</p>
+      </div>
+    </article>
+    <article class="view-card">
+      <img src="img/design-compare.jpg" alt="Comparison mode showing Japan and South Korea side by side">
+      <div>
+        <p class="owner">Kyungmin · dependency.js</p>
+        <h3>Comparison mode</h3>
+        <p>Two countries side by side with the same year, axes, suppliers and colors.</p>
+        <h4>Why this design</h4>
+        <ul><li><b>Shared axes and suppliers</b> make the two countries directly comparable at a glance.</li><li><b>The map keeps focusing on the first country</b>, so the page never mixes two sets of flows.</li></ul>
+        <p class="interact"><b>Interaction:</b> choose a country under “Compare with”; brushing or Clear ends the comparison.</p>
+      </div>
+    </article>
+    <article class="view-card">
+      <img src="img/design-brush.jpg" alt="The map with a brushed group of countries highlighted and the rest faded">
+      <div>
+        <p class="owner">Alex · state.js, main.js, layout</p>
+        <h3>Coordination and layout</h3>
+        <p>All views share one selection: the year, the product, the selected country and the brushed group. A click in one view updates all of them.</p>
+        <h4>Why this design</h4>
+        <ul><li><b>One focus at a time:</b> selecting a country clears a brushed group and vice versa, so the views never contradict each other.</li><li><b>Brushed countries stand out</b> on the map with labels while everything else fades.</li><li><b>Wording follows the product</b>: HS 8541 is labeled “semiconductor devices”, not chips.</li><li><b>Esc or Clear</b> resets the selection from anywhere; the badge always names what is selected.</li></ul>
+        <p class="interact"><b>Interaction:</b> Esc or Clear, the product switch, and links that open a country directly (for example from the findings page).</p>
+      </div>
+    </article>
+    <article class="view-card">
+      <img src="img/design-treemap.jpg" alt="The treemap of chip exporters on the findings page">
+      <div>
+        <p class="owner">Saksham · pipeline, data.js, story pages</p>
+        <h3>Data pipeline and story charts</h3>
+        <p>A Python pipeline turns the raw BACI files into the JSON every view reads, and the introduction and findings pages present the story with evidence charts.</p>
+        <h4>Why this design</h4>
+        <ul><li><b>Pipeline:</b> reconciles country codes with the map, relabels Taiwan (“Other Asia, nes” in BACI), computes HHI from each country's full supplier list, and flags Hong Kong and Singapore as re-export hubs.</li><li><b>Treemap:</b> area shows each exporter's share of the world, which makes the 1995-to-2024 shift visible at a glance.</li><li><b>Two line charts instead of one with two axes:</b> exports in dollars next to share of world exports, the clearest way to show that the US and Japan held steady in dollars while their share fell.</li><li><b>Bars for year-over-year change:</b> drops in dark grey and growth in light grey, so the three shocks stand out; each shock is labeled with where it hit, and the trade-code jump in 2017 is marked so it isn't read as a boom.</li><li><b>Every number</b> on the story pages is computed from the same data files as the explorer, so text and charts can't disagree.</li></ul>
+        <p class="interact"><b>Interaction:</b> 1995 / 2005 / 2024 buttons, hover tooltips, and links into the explorer.</p>
+      </div>
+    </article>
+  </section>
+
+  <section aria-labelledby="color-title">
+    <h2 id="color-title" class="section-title">Color scales</h2>
+    <p>Each color scale has one job, and no color means two things at once.</p>
+
+    <div class="color-grid">
+      <div class="color-row"><div class="swatches"><span class="sw"><span class="sw-chip" style="background:#4e79a7"></span><span class="sw-label">East Asia &amp; Pacific</span></span><span class="sw"><span class="sw-chip" style="background:#f28e2c"></span><span class="sw-label">Europe &amp; Central Asia</span></span><span class="sw"><span class="sw-chip" style="background:#e15759"></span><span class="sw-label">Latin America &amp; Caribbean</span></span><span class="sw"><span class="sw-chip" style="background:#76b7b2"></span><span class="sw-label">Middle East &amp; North Africa</span></span><span class="sw"><span class="sw-chip" style="background:#59a14f"></span><span class="sw-label">North America</span></span><span class="sw"><span class="sw-chip" style="background:#af7aa1"></span><span class="sw-label">South Asia</span></span><span class="sw"><span class="sw-chip" style="background:#ff9da7"></span><span class="sw-label">Sub-Saharan Africa</span></span><span class="sw"><span class="sw-chip" style="background:#edc949"></span><span class="sw-label">Other</span></span></div>
+        <div><h4>Region (categorical)</h4><p>Identifies which region a country belongs to on the map and the scatterplot.
+          One color scale is shared by every view and explained by one key, so a region looks the same everywhere.</p></div></div>
+      <div class="color-row"><div class="swatches"><span class="sw"><span class="sw-chip" style="background:#2563eb"></span><span class="sw-label">Suppliers</span></span><span class="sw"><span class="sw-chip" style="background:#ea580c"></span><span class="sw-label">Customers</span></span><span class="sw"><span class="sw-chip" style="background:#94a3b8"></span><span class="sw-label">Other countries</span></span></div>
+        <div><h4>Direction (two contrasting hues)</h4><p>When a country is selected, blue lines are its suppliers and orange lines its customers.
+          The other circles turn grey and only the selected country's region stays bold in the key, so blue and orange mean one thing at a time.</p></div></div>
+      <div class="color-row"><div class="swatches"><span class="sw"><span class="sw-chip" style="background:#1e3a8a"></span><span class="sw-label">#1 supplier</span></span><span class="sw"><span class="sw-chip" style="background:#2563eb"></span><span class="sw-label">#2</span></span><span class="sw"><span class="sw-chip" style="background:#60a5fa"></span><span class="sw-label">#3</span></span><span class="sw"><span class="sw-chip" style="background:#a9cbfc"></span><span class="sw-label">#4</span></span><span class="sw"><span class="sw-chip" style="background:#cbd5e1"></span><span class="sw-label">All others</span></span></div>
+        <div><h4>Supplier history (sequential, one hue)</h4><p>Shades of the same supplier blue, darkest for the biggest supplier.
+          One hue keeps the bands from being read as regions, and grey marks “all others”.</p></div></div>
+      <div class="color-row"><div class="swatches"><span class="sw"><span class="sw-chip" style="background:#b45309"></span><span class="sw-label">Real-world event</span></span><span class="sw"><span class="sw-chip" style="background:#9ca3af"></span><span class="sw-label">Trade-code revision</span></span></div>
+        <div><h4>Timeline events</h4><p>Real events and data revisions get different colors because they mean different things: one is history, the other is a warning about the data.</p></div></div>
+      <div class="color-row"><div class="swatches"><span class="sw"><span class="sw-chip" style="background:#257de0"></span><span class="sw-label">Taiwan</span></span><span class="sw"><span class="sw-chip" style="background:#008a17"></span><span class="sw-label">United States</span></span><span class="sw"><span class="sw-chip" style="background:#ec4647"></span><span class="sw-label">Japan</span></span><span class="sw"><span class="sw-chip" style="background:#9aa4b1"></span><span class="sw-label">Context</span></span></div>
+        <div><h4>Story highlights</h4><p>The findings charts highlight only the countries the story follows; the rest are grey.
+          We checked these colors with a color-blindness simulation and also label every line directly, so color is never the only cue.</p></div></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="fail-title">
+    <h2 id="fail-title" class="section-title">What didn't work at first</h2>
+    <p>We tested every change in the browser before merging it. These are the problems we found and how we fixed them.</p>
+    <div class="table-wrap">
+      <table class="fix-table">
+        <thead><tr><th>Problem</th><th>Fix</th></tr></thead>
+        <tbody><tr><td>Countries overlapped in East Asia; labels were unreadable.</td><td>A collision layout that moves circles only as far as needed, then freezes them across years.</td></tr><tr><td>Selected flows sometimes turned grey after switching countries.</td><td>Flow color now comes directly from whether it is a supplier or a customer.</td></tr><tr><td>The map legend covered Australia and South America.</td><td>Moved the legend below the map and clipped the map so zooming never slides under it.</td></tr><tr><td>Brushed countries were nearly invisible on the map.</td><td>Everything else fades and the brushed countries get labels.</td></tr><tr><td>A selected country and a brushed group could show at once and contradict each other.</td><td>One focus at a time: each one clears the other.</td></tr><tr><td>Play stopped after one year when a brush was active.</td><td>Playback now ignores the brush clearing caused by its own year step.</td></tr><tr><td>The 2017 jump looked like real growth.</td><td>Code-revision markers on the timeline and a note on period comparisons.</td></tr><tr><td>Map and timeline labels were about 9px on a laptop screen.</td><td>Larger label fonts, with spacing adjusted so nothing overlaps.</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="change-title">
+    <h2 id="change-title" class="section-title">Changes from our proposal</h2>
+    <ul class="change-list"><li><b>HS 8541 is a separate product toggle</b>, not combined with integrated circuits, because it includes solar cells and LEDs that would distort the chip picture.</li><li><b>“Total trade” instead of “export centrality”</b> on the scatterplot's second axis, because it describes the measure (imports plus exports) accurately.</li><li><b>Comparison mode moved from Alex to Kyungmin</b>, since it depends heavily on the dependency charts.</li><li><b>One focus at a time</b> was added after we saw the two selection types contradict each other.</li><li><b>Introduction and findings pages</b> were added for the narrative presentation, so the story leads into free exploration.</li></ul>
+  </section>
+</main>
+
+<nav class="pager" aria-label="Previous and next section">
+  <a class="back" href="index.html">← Introduction</a>
+  <a class="next" href="explore.html">Explore →</a>
+</nav>
+
+<footer class="site-footer">
+  Data: CEPII BACI (HS92, release 202601). Screenshots taken from the live explorer.
+</footer>
+</body>
+</html>
